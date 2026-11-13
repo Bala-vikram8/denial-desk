@@ -1,0 +1,350 @@
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { base44 } from "@/api/base44Client";
+import { draftAppeal } from "@/lib/server-fns";
+import { editRatio, editSummary, wordDiff } from "@/lib/diff";
+import { money, dateLong, pct } from "@/lib/format";
+import { todayIso, daysBetween } from "@/lib/sdk";
+import DiffView from "@/components/console/DiffView";
+import StatusPill from "@/components/console/StatusPill";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/AuthContext";
+import {
+  Sparkles,
+  Loader2,
+  Check,
+  X,
+  GitCompareArrows,
+  Send,
+  Scale,
+  FileText,
+  RotateCcw,
+} from "lucide-react";
+
+export default function AppealPanel({ denial, appeal, onChanged }) {
+  const { user } = useAuth();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(null);
+  const [showDiff, setShowDiff] = useState(false);
+  const [outcome, setOutcome] = useState("overturned");
+  const [amount, setAmount] = useState("");
+  const runDraft = useServerFn(draftAppeal);
+
+  useEffect(() => {
+    setText(appeal?.final_text || appeal?.ai_draft || "");
+    setAmount(appeal?.recovered_amount || denial.denied_amount || "");
+  }, [appeal?.id, appeal?.final_text, appeal?.ai_draft, denial.denied_amount]);
+
+  const segments = useMemo(
+    () => (appeal?.final_text ? wordDiff(appeal.ai_draft || "", appeal.final_text) : []),
+    [appeal?.ai_draft, appeal?.final_text],
+  );
+  const changed = appeal?.final_text ? editRatio(appeal.ai_draft || "", appeal.final_text) : 0;
+
+  const log = (body) =>
+    base44.entities.ActivityLog.create({
+      denial_id: denial.id,
+      claim_id: denial.claim_id,
+      appeal_id: appeal?.id,
+      entity_type: "appeal",
+      actor: "human",
+      actor_name: user?.email,
+      occurred_at: new Date().toISOString(),
+      ...body,
+    });
+
+  const generate = async () => {
+    setBusy("generate");
+    try {
+      await runDraft({ data: { denialId: denial.id } });
+      await onChanged();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const approve = async () => {
+    setBusy("approve");
+    try {
+      const final = text.trim();
+      const ratio = editRatio(appeal.ai_draft || "", final);
+      await base44.entities.Appeal.update(appeal.id, {
+        final_text: final,
+        status: "submitted",
+        submitted_at: todayIso(),
+        edit_ratio: ratio,
+        edit_summary: editSummary(appeal.ai_draft || "", final),
+      });
+      await base44.entities.Denial.update(denial.id, { status: "submitted" });
+      await log({
+        action: "Appeal approved and submitted",
+        detail: `${denial.payer_name} · ${denial.denial_code} · ${money(denial.denied_amount)} · ${ratio}% of draft edited by reviewer`,
+      });
+      await onChanged();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reject = async () => {
+    setBusy("reject");
+    try {
+      await base44.entities.Appeal.update(appeal.id, {
+        status: "rejected",
+        final_text: "",
+        reviewer_note: "Rejected by reviewer — draft not usable",
+      });
+      await base44.entities.Denial.update(denial.id, { status: "triaged" });
+      await log({ action: "Appeal draft rejected", detail: "Draft discarded; denial returned to triage" });
+      await onChanged();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const recordOutcome = async () => {
+    setBusy("outcome");
+    try {
+      const recovered = outcome === "overturned" ? Number(amount) || denial.denied_amount : 0;
+      const days = daysBetween(denial.denial_date);
+      await base44.entities.Appeal.update(appeal.id, {
+        status: outcome,
+        resolved_date: todayIso(),
+        recovered_amount: recovered,
+      });
+      await base44.entities.Denial.update(denial.id, {
+        status: outcome,
+        resolved_date: todayIso(),
+        days_to_resolve: days,
+        recovered_amount: recovered,
+        hours_saved: 0.75,
+      });
+      await log({
+        action: outcome === "overturned" ? "Payer overturned the denial" : "Payer upheld the denial",
+        detail:
+          outcome === "overturned"
+            ? `${money(recovered)} recovered after ${days} days · outcome logged from payer response`
+            : `No recovery after ${days} days; ${money(denial.denied_amount)} queued for write-off review`,
+      });
+      await onChanged();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="rounded-lg border border-border bg-card">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+        <div>
+          <div className="font-mono text-[9.5px] uppercase tracking-[0.13em] text-muted-foreground">
+            Appeal package
+          </div>
+          <div className="mt-0.5 flex items-center gap-2 text-[13px] font-semibold text-foreground">
+            {appeal ? (
+              <>
+                <StatusPill value={appeal.status} />
+                {appeal.final_text && (
+                  <span className="nums font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted-foreground">
+                    {pct(changed)} of draft edited
+                  </span>
+                )}
+              </>
+            ) : (
+              "No draft yet"
+            )}
+          </div>
+        </div>
+        {appeal?.final_text && (
+          <button
+            onClick={() => setShowDiff((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded border border-border px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground"
+          >
+            <GitCompareArrows className="h-3 w-3" />
+            {showDiff ? "hide diff" : "compare AI vs final"}
+          </button>
+        )}
+      </header>
+
+      {/* No draft yet */}
+      {!appeal && (
+        <div className="p-4">
+          <div className="rounded-md border border-dashed border-border bg-muted/30 p-4">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-accent" strokeWidth={1.75} />
+              <span className="text-[12.5px] font-medium text-foreground">
+                Draft a first-level appeal citing {denial.denial_code}
+              </span>
+            </div>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
+              The model writes 250–400 words against the payer's own policy language and the claim data. You
+              edit and approve it — nothing is sent automatically, and both versions are kept.
+            </p>
+            <Button
+              onClick={generate}
+              disabled={busy === "generate"}
+              size="sm"
+              className="mt-3 h-8 rounded-md px-3 text-[12px]"
+            >
+              {busy === "generate" ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Generate appeal draft
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Draft awaiting human decision */}
+      {appeal && appeal.status === "draft" && (
+        <div className="p-4">
+          {appeal.citations?.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {appeal.citations.map((c, i) => (
+                <span
+                  key={i}
+                  className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.05em] text-muted-foreground"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={16}
+            className="w-full resize-y rounded-md border border-border bg-background p-3 font-body text-[12.5px] leading-relaxed text-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/30"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button
+              onClick={approve}
+              disabled={busy === "approve" || !text.trim()}
+              size="sm"
+              className="h-8 rounded-md px-3 text-[12px]"
+            >
+              {busy === "approve" ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Check className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Approve & submit
+            </Button>
+            <Button
+              onClick={reject}
+              disabled={busy === "reject"}
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-md px-3 text-[12px]"
+            >
+              <X className="mr-1.5 h-3.5 w-3.5" /> Reject draft
+            </Button>
+            <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+              {text.trim().split(/\s+/).filter(Boolean).length} words · human approval required
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Submitted or decided */}
+      {appeal && appeal.status !== "draft" && appeal.status !== "rejected" && (
+        <div className="p-4">
+          {showDiff && appeal.final_text ? (
+            <DiffView segments={segments} />
+          ) : (
+            <div className="whitespace-pre-wrap rounded-md border border-border bg-background p-4 text-[12.5px] leading-relaxed text-foreground">
+              {appeal.final_text || appeal.ai_draft}
+            </div>
+          )}
+
+          {appeal.status === "submitted" && (
+            <div className="mt-4 rounded-md border border-accent/25 bg-accent/5 p-3">
+              <div className="flex items-center gap-1.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-accent">
+                <Scale className="h-3 w-3" /> Record the payer's decision
+              </div>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                Submitted {dateLong(appeal.submitted_at)}. Logging the outcome closes the loop and moves the
+                dashboard.
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <select
+                  value={outcome}
+                  onChange={(e) => setOutcome(e.target.value)}
+                  className="h-8 rounded-md border border-border bg-background px-2 text-[12px]"
+                >
+                  <option value="overturned">Overturned — recover</option>
+                  <option value="upheld">Upheld — no recovery</option>
+                </select>
+                {outcome === "overturned" && (
+                  <input
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    className="nums h-8 w-28 rounded-md border border-border bg-background px-2 text-[12px]"
+                    aria-label="Recovered amount"
+                  />
+                )}
+                <Button
+                  onClick={recordOutcome}
+                  disabled={busy === "outcome"}
+                  size="sm"
+                  className="h-8 rounded-md px-3 text-[12px]"
+                >
+                  {busy === "outcome" ? (
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="mr-1.5 h-3.5 w-3.5" />
+                  )}
+                  Save outcome
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {appeal.status === "overturned" && (
+            <div className="mt-3 flex items-center justify-between rounded-md border border-emerald-600/25 bg-emerald-500/10 px-3 py-2">
+              <span className="text-[12px] font-medium text-emerald-800">
+                Overturned · {money(appeal.recovered_amount || denial.denied_amount)} recovered
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-800/80">
+                {dateLong(appeal.resolved_date)}
+              </span>
+            </div>
+          )}
+          {appeal.status === "upheld" && (
+            <div className="mt-3 rounded-md border border-red-600/25 bg-red-500/10 px-3 py-2 text-[12px] font-medium text-red-800">
+              Upheld by payer · {money(denial.denied_amount)} not recovered
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Rejected */}
+      {appeal && appeal.status === "rejected" && (
+        <div className="p-4">
+          <div className="rounded-md border border-border bg-muted/40 p-3">
+            <p className="text-[12px] text-muted-foreground">
+              This draft was rejected by the reviewer and kept for the audit trail. The denial is back in
+              triage.
+            </p>
+            <Button
+              onClick={generate}
+              disabled={busy === "generate"}
+              variant="outline"
+              size="sm"
+              className="mt-2.5 h-8 rounded-md px-3 text-[12px]"
+            >
+              {busy === "generate" ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              Draft again
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

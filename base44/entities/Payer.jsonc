@@ -1,0 +1,115 @@
+{
+  "name": "Payer",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Payer display name, e.g. UnitedHealthcare"
+    },
+    "payer_id_code": {
+      "type": "string",
+      "description": "Short internal payer code, e.g. UHC"
+    },
+    "payer_type": {
+      "type": "string",
+      "enum": [
+        "Commercial",
+        "Medicare Advantage",
+        "Medicaid",
+        "Exchange"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "teal"
+      ]
+    },
+    "denial_rate": {
+      "type": "number",
+      "description": "Observed first-pass denial rate in percent"
+    },
+    "avg_days_to_pay": {
+      "type": "number",
+      "description": "Average clean-claim payment turnaround in days"
+    },
+    "appeal_window_days": {
+      "type": "number",
+      "description": "Calendar days allowed to file an appeal"
+    },
+    "timely_filing_days": {
+      "type": "number",
+      "description": "Calendar days from service to submit a claim"
+    },
+    "portal": {
+      "type": "string",
+      "description": "Where claims and appeals are submitted"
+    },
+    "policy_summary": {
+      "type": "string",
+      "description": "Payer rules the scrubber and appeal drafter cite"
+    },
+    "common_denial_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "escalation_note": {
+      "type": "string",
+      "description": "Who to call and when to escalate"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

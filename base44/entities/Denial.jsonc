@@ -1,0 +1,214 @@
+{
+  "name": "Denial",
+  "type": "object",
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "description": "Claim record id this denial belongs to"
+    },
+    "claim_number": {
+      "type": "string"
+    },
+    "payer_name": {
+      "type": "string"
+    },
+    "patient_name": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "service_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "denial_code": {
+      "type": "string",
+      "enum": [
+        "CO-16",
+        "CO-97",
+        "PR-27",
+        "CO-29",
+        "CO-50",
+        "CO-11"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "purple",
+        "pink",
+        "red"
+      ]
+    },
+    "denial_reason": {
+      "type": "string",
+      "description": "Free-text reason exactly as the payer sent it"
+    },
+    "denied_amount": {
+      "type": "number"
+    },
+    "denial_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "received_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "appeal_deadline": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "triaged",
+        "drafting",
+        "review",
+        "submitted",
+        "overturned",
+        "upheld",
+        "written_off"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "yellow",
+        "purple",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "ai_category": {
+      "type": "string",
+      "enum": [
+        "Coding error",
+        "Missing prior authorization",
+        "Eligibility / coverage",
+        "Timely filing",
+        "Duplicate claim",
+        "Medical necessity",
+        "Bundling / NCCI edit",
+        "Documentation insufficient"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "gray",
+        "pink",
+        "red",
+        "teal",
+        "purple"
+      ]
+    },
+    "ai_difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "ai_win_probability": {
+      "type": "number",
+      "description": "Percent likelihood of overturn"
+    },
+    "ai_expected_value": {
+      "type": "number",
+      "description": "denied_amount x win probability"
+    },
+    "ai_confidence": {
+      "type": "number",
+      "description": "Percent confidence in the classification"
+    },
+    "ai_analysis": {
+      "type": "string",
+      "description": "Why the AI classified it this way"
+    },
+    "ai_recommended_action": {
+      "type": "string"
+    },
+    "ai_triaged_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "days_to_resolve": {
+      "type": "number"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "recovered_amount": {
+      "type": "number"
+    },
+    "hours_saved": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "claim_number",
+    "payer_name",
+    "denial_code",
+    "denied_amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

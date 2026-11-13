@@ -1,0 +1,134 @@
+{
+  "name": "Appeal",
+  "type": "object",
+  "properties": {
+    "denial_id": {
+      "type": "string"
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "claim_number": {
+      "type": "string"
+    },
+    "payer_name": {
+      "type": "string"
+    },
+    "denial_code": {
+      "type": "string"
+    },
+    "ai_draft": {
+      "type": "string",
+      "description": "Model draft, kept verbatim and never overwritten"
+    },
+    "final_text": {
+      "type": "string",
+      "description": "Human-approved final letter"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "approved",
+        "submitted",
+        "overturned",
+        "upheld",
+        "rejected"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Payer policy references used"
+    },
+    "edit_summary": {
+      "type": "string",
+      "description": "What the human changed, in one line"
+    },
+    "edit_ratio": {
+      "type": "number",
+      "description": "Percent of the draft the human changed"
+    },
+    "reviewer_note": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "recovered_amount": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "claim_number",
+    "payer_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

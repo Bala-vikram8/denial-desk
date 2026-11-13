@@ -1,0 +1,102 @@
+{
+  "name": "ActivityLog",
+  "type": "object",
+  "properties": {
+    "claim_id": {
+      "type": "string"
+    },
+    "denial_id": {
+      "type": "string"
+    },
+    "appeal_id": {
+      "type": "string"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "claim",
+        "denial",
+        "appeal",
+        "payer"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "gray"
+      ]
+    },
+    "actor": {
+      "type": "string",
+      "enum": [
+        "ai",
+        "human",
+        "system"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "gray"
+      ]
+    },
+    "actor_name": {
+      "type": "string",
+      "description": "Model name, user email, or 'system'"
+    },
+    "action": {
+      "type": "string",
+      "description": "Short verb phrase, e.g. 'Denial classified'"
+    },
+    "detail": {
+      "type": "string",
+      "description": "What changed, including amounts and before/after"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

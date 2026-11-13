@@ -1,0 +1,193 @@
+{
+  "name": "Claim",
+  "type": "object",
+  "properties": {
+    "claim_number": {
+      "type": "string",
+      "description": "Payer-facing claim control number"
+    },
+    "patient_name": {
+      "type": "string",
+      "description": "Synthetic patient name"
+    },
+    "patient_dob": {
+      "type": "string",
+      "format": "date"
+    },
+    "payer_name": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "provider_specialty": {
+      "type": "string"
+    },
+    "service_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "claim_type": {
+      "type": "string",
+      "enum": [
+        "Professional",
+        "Institutional"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "cpt_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "icd_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "billed_amount": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "intake",
+        "scrubbing",
+        "needs_fix",
+        "ready",
+        "submitted",
+        "denied",
+        "paid"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "red",
+        "blue",
+        "purple",
+        "red",
+        "green"
+      ]
+    },
+    "risk_score": {
+      "type": "number",
+      "description": "0-100 denial risk from the scrub pass"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "scrub_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Issues found by the scrub pass"
+    },
+    "scrub_fixes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Suggested corrections"
+    },
+    "scrub_summary": {
+      "type": "string",
+      "description": "One-paragraph reviewer explanation"
+    },
+    "scrubbed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitted_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "paid_amount": {
+      "type": "number"
+    },
+    "prior_auth_on_file": {
+      "type": "boolean"
+    },
+    "eligibility_verified": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "claim_number",
+    "payer_name",
+    "billed_amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
