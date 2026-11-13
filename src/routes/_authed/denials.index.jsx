@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_authed/denials/")({
   validateSearch: (search) => ({
     payer: typeof search.payer === "string" ? search.payer : undefined,
     status: typeof search.status === "string" ? search.status : undefined,
+    reason: typeof search.reason === "string" ? search.reason : undefined,
   }),
   component: DenialsPage,
 });
@@ -53,10 +54,11 @@ export default function DenialsPage() {
     const filtered = denials.filter(
       (d) =>
         (!search.payer || d.payer_name === search.payer) &&
-        (!search.status || d.status === search.status),
+        (!search.status || d.status === search.status) &&
+        (!search.reason || d.ai_category === search.reason),
     );
     return filtered.sort((a, b) => (b.ai_expected_value || 0) - (a.ai_expected_value || 0));
-  }, [denials, search.payer, search.status]);
+  }, [denials, search.payer, search.status, search.reason]);
 
   const untriaged = rows.filter((d) => !d.ai_category);
   const atRisk = rows.reduce((sum, d) => sum + (Number(d.denied_amount) || 0), 0);
@@ -144,7 +146,19 @@ export default function DenialsPage() {
               </option>
             ))}
           </select>
-          {(search.payer || search.status) && (
+          {search.reason && (
+            <span className="inline-flex items-center gap-1.5 rounded border border-accent/30 bg-accent/5 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.06em] text-accent">
+              {search.reason}
+              <button
+                onClick={() => setFilter({ reason: undefined })}
+                className="text-accent/70 hover:text-accent"
+                aria-label="Remove category filter"
+              >
+                ×
+              </button>
+            </span>
+          )}
+          {(search.payer || search.status || search.reason) && (
             <button
               onClick={() => navigate({ to: "/denials", search: {} })}
               className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground"

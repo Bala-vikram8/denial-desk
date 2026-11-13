@@ -62,7 +62,7 @@ export default function QueuePreview() {
             26 denials · 4 payers
           </span>
           <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-accent">
-            classified in 41s
+            4 awaiting triage
           </span>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function QueuePreview() {
       <div className="absolute -bottom-5 -right-3 hidden items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-lg sm:flex">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
         <span className="nums text-[11.5px] text-foreground">
-          <span className="font-semibold">$41,860</span> recoverable this cycle
+          <span className="font-semibold">$26,553</span> at risk this cycle
         </span>
       </div>
     </div>

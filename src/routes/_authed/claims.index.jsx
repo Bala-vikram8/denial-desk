@@ -57,7 +57,7 @@ export default function ClaimsPage() {
       <PageHeader
         eyebrow="Claims"
         title="Every claim in the group"
-        description="Six months of synthetic claim volume for a 14-provider group across four payers. Status reflects where each claim sits in the pipeline."
+        description="A working sample of 100 claims from the last six months for a 14-provider group across four payers. Status reflects where each claim sits in the pipeline."
       />
 
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3">

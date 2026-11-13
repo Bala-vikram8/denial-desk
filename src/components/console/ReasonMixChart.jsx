@@ -3,7 +3,7 @@ import { compactMoney } from "@/lib/format";
 
 const axis = { fontSize: 10, fill: "hsl(215 13% 43%)" };
 
-export default function ReasonMixChart({ reasons = [] }) {
+export default function ReasonMixChart({ reasons = [], onSelect }) {
   const data = reasons.slice(0, 8);
   return (
     <div className="rounded-lg border border-border bg-card p-4">
@@ -11,6 +11,9 @@ export default function ReasonMixChart({ reasons = [] }) {
         Denied dollars by AI category
       </div>
       <div className="mt-0.5 text-[13px] font-semibold text-foreground">Where the money leaks</div>
+      <div className="mt-0.5 font-mono text-[8.5px] uppercase tracking-[0.1em] text-muted-foreground/80">
+        click a bar to open those denials
+      </div>
       <div className="mt-3 h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 8, bottom: 0, left: 0 }}>
@@ -32,7 +35,13 @@ export default function ReasonMixChart({ reasons = [] }) {
               }}
               formatter={(value) => [compactMoney(value), "denied"]}
             />
-            <Bar dataKey="denied" radius={[0, 3, 3, 0]} barSize={11}>
+            <Bar
+              dataKey="denied"
+              radius={[0, 3, 3, 0]}
+              barSize={11}
+              cursor={onSelect ? "pointer" : "default"}
+              onClick={(entry) => onSelect?.(entry?.payload?.reason ?? entry?.reason)}
+            >
               {data.map((entry, i) => (
                 <Cell
                   key={entry.reason}

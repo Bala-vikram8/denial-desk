@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Clock, Hourglass, CircleDollarSign, Percent, TrendingUp, Timer } from "lucide-react";
 import PageHeader from "@/components/console/PageHeader";
 import KpiTile from "@/components/console/KpiTile";
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_authed/dashboard")({
 });
 
 function DashboardPage() {
+  const navigate = useNavigate();
   const [metrics, setMetrics] = useState(null);
 
   useEffect(() => {
@@ -153,7 +154,10 @@ function DashboardPage() {
         <div className="lg:col-span-2">
           <TrendChart months={metrics.months} />
         </div>
-        <ReasonMixChart reasons={metrics.byReason} />
+        <ReasonMixChart
+          reasons={metrics.byReason}
+          onSelect={(reason) => navigate({ to: "/denials", search: { reason } })}
+        />
       </div>
 
       <PayerTable payers={metrics.byPayer} />
