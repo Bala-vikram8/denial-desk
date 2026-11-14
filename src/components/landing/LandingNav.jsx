@@ -35,12 +35,20 @@ export default function LandingNav() {
           ))}
         </nav>
 
-        <Button asChild size="sm" className="h-9 rounded-md px-3.5 text-[13px] font-medium">
-          <Link to="/dashboard">
-            Open console
-            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+        <div className="flex items-center gap-4">
+          <Link
+            to="/connect"
+            className="hidden text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:block"
+          >
+            Connect AI
           </Link>
-        </Button>
+          <Button asChild size="sm" className="h-9 rounded-md px-3.5 text-[13px] font-medium">
+            <Link to="/dashboard">
+              Open console
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </header>
   );
