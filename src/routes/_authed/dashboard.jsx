@@ -128,7 +128,7 @@ function DashboardPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="rounded border border-border bg-muted px-1 py-[1px] font-mono text-[9.5px] text-muted-foreground">
-                      {d.denial_code}
+                      {d.carc_code}
                     </span>
                     <span className="truncate text-[12px] font-medium text-foreground">{d.payer_name}</span>
                   </div>
@@ -141,7 +141,7 @@ function DashboardPage() {
                     {money(d.ai_expected_value)}
                   </div>
                   <div className="nums text-[10px] text-muted-foreground">
-                    {pct(d.ai_win_probability)} × {money(d.denied_amount)}
+                    {pct(d.win_probability)} × {money(d.at_risk_amount)}
                   </div>
                 </div>
               </Link>

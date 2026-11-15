@@ -4,7 +4,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "Payer display name, e.g. UnitedHealthcare"
+      "description": "Payer display name, e.g. UnitedHealthcare \u2014 non-empty, unique in practice"
     },
     "payer_id_code": {
       "type": "string",
@@ -25,6 +25,10 @@
         "teal"
       ]
     },
+    "contract_terms": {
+      "type": "object",
+      "description": "Structured contract JSONB: { timely_filing_days: number, requires_prior_auth_cpts: string[] }"
+    },
     "denial_rate": {
       "type": "number",
       "description": "Observed first-pass denial rate in percent"
@@ -39,7 +43,7 @@
     },
     "timely_filing_days": {
       "type": "number",
-      "description": "Calendar days from service to submit a claim"
+      "description": "Calendar days from service to submit a claim \u2014 mirrored inside contract_terms"
     },
     "portal": {
       "type": "string",
@@ -61,7 +65,9 @@
     }
   },
   "required": [
-    "name"
+    "name",
+    "contract_terms",
+    "timely_filing_days"
   ],
   "rls": {
     "read": {

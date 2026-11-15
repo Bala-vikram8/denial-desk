@@ -60,7 +60,7 @@ export default function TriagePanel({ denial, onChanged }) {
                 Denied
               </div>
               <div className="nums mt-1 text-[15px] font-semibold text-foreground">
-                {money(denial.denied_amount)}
+                {money(denial.at_risk_amount)}
               </div>
             </div>
             <div className="rounded-md border border-border bg-background p-3">
@@ -68,12 +68,12 @@ export default function TriagePanel({ denial, onChanged }) {
                 Win probability
               </div>
               <div className="nums mt-1 text-[15px] font-semibold text-foreground">
-                {pct(denial.ai_win_probability)}
+                {pct(denial.win_probability)}
               </div>
               <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-accent"
-                  style={{ width: `${Math.min(100, denial.ai_win_probability || 0)}%` }}
+                  style={{ width: `${Math.min(100, denial.win_probability || 0)}%` }}
                 />
               </div>
             </div>

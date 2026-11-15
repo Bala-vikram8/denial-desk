@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
 import { scrubClaim } from "@/lib/server-fns";
-import { money, dateLong } from "@/lib/format";
+import { money, dateLong, claimStage } from "@/lib/format";
 import { todayIso } from "@/lib/sdk";
 import StatusPill from "@/components/console/StatusPill";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,11 @@ export default function ScrubResult({ claim, payer, onChanged }) {
     base44.entities.ActivityLog.create({
       claim_id: claim.id,
       entity_type: "claim",
+      entity_id: claim.id,
       actor: "human",
       actor_name: user?.email,
-      occurred_at: new Date().toISOString(),
+      performed_at: new Date().toISOString(),
+      payload: {},
       ...body,
     });
 
@@ -40,10 +42,11 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const accept = async () => {
     setBusy("accept");
     try {
-      await base44.entities.Claim.update(claim.id, { status: "ready" });
+      await base44.entities.Claim.update(claim.id, { pipeline_stage: "ready" });
       await log({
         action: "Scrub fixes accepted",
         detail: `${(claim.scrub_fixes || []).length} correction(s) applied · claim marked ready to submit`,
+        payload: { pipeline_stage: "ready" },
       });
       await onChanged();
     } finally {
@@ -54,10 +57,15 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const submit = async () => {
     setBusy("submit");
     try {
-      await base44.entities.Claim.update(claim.id, { status: "submitted", submitted_date: todayIso() });
+      await base44.entities.Claim.update(claim.id, {
+        status: "SUBMITTED",
+        pipeline_stage: "submitted",
+        submitted_date: todayIso(),
+      });
       await log({
         action: "Claim submitted",
-        detail: `Sent to ${claim.payer_name} via ${payer?.portal ?? "payer portal"} · ${money(claim.billed_amount)}`,
+        detail: `Sent to ${claim.payer_name} via ${payer?.portal ?? "payer portal"} · ${money(claim.total_charged)}`,
+        payload: { status: "SUBMITTED", pipeline_stage: "submitted" },
       });
       await onChanged();
     } finally {
@@ -78,7 +86,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <StatusPill value={claim.status} />
+            <StatusPill value={claimStage(claim)} />
             {scrubbed && claim.risk_level && (
               <span
                 className={`nums rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${
@@ -99,10 +107,11 @@ export default function ScrubResult({ claim, payer, onChanged }) {
           {[
             ["Payer", claim.payer_name],
             ["Service date", dateLong(claim.service_date)],
-            ["CPT", (claim.cpt_codes || []).join(", ") || "—"],
-            ["ICD-10", (claim.icd_codes || []).join(", ") || "—"],
+            ["CPT", claim.cpt_code || "—"],
+            ["ICD-10", claim.icd10_code || "—"],
             ["Modifiers", (claim.modifiers || []).join(", ") || "none"],
-            ["Billed", money(claim.billed_amount)],
+            ["Charged", money(claim.total_charged)],
+            ["Allowed", money(claim.total_allowed)],
             ["Prior auth", claim.prior_auth_on_file ? "on file" : "missing"],
             ["Eligibility", claim.eligibility_verified ? "verified" : "unverified"],
           ].map(([k, v]) => (
@@ -188,7 +197,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {claim.status !== "ready" && claim.status !== "submitted" && (
+              {claim.pipeline_stage !== "ready" && claim.pipeline_stage !== "submitted" && (
                 <Button
                   onClick={accept}
                   disabled={busy === "accept"}
@@ -203,7 +212,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
                   Accept fixes & mark ready
                 </Button>
               )}
-              {claim.status === "ready" && (
+              {claim.pipeline_stage === "ready" && (
                 <Button
                   onClick={submit}
                   disabled={busy === "submit"}

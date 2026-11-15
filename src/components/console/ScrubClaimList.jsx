@@ -1,4 +1,4 @@
-import { money } from "@/lib/format";
+import { money, claimStage } from "@/lib/format";
 import StatusPill from "@/components/console/StatusPill";
 
 export default function ScrubClaimList({ claims = [], selectedId, onSelect }) {
@@ -36,9 +36,9 @@ export default function ScrubClaimList({ claims = [], selectedId, onSelect }) {
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="nums text-[11.5px] text-foreground">{money(claim.billed_amount)}</div>
+                  <div className="nums text-[11.5px] text-foreground">{money(claim.total_charged)}</div>
                   <div className="mt-1">
-                    <StatusPill value={claim.status} />
+                    <StatusPill value={claimStage(claim)} />
                   </div>
                 </div>
               </button>

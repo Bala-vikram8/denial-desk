@@ -3,7 +3,8 @@
   "type": "object",
   "properties": {
     "denial_id": {
-      "type": "string"
+      "type": "string",
+      "description": "Module 1 FK: id of the parent Denial (appeals.denial_id \u2192 denials.id)"
     },
     "claim_id": {
       "type": "string"
@@ -14,12 +15,17 @@
     "payer_name": {
       "type": "string"
     },
-    "denial_code": {
-      "type": "string"
-    },
-    "ai_draft": {
+    "carc_code": {
       "type": "string",
-      "description": "Model draft, kept verbatim and never overwritten"
+      "description": "CARC code of the parent denial at draft time"
+    },
+    "clinical_evidence_quote": {
+      "type": "string",
+      "description": "Required, non-empty verbatim quote from the clinical documentation (appeals.evidence_id \u2192 clinical_evidence.verified_quote)"
+    },
+    "ai_draft_text": {
+      "type": "string",
+      "description": "Model draft, stored verbatim and never overwritten"
     },
     "final_text": {
       "type": "string",
@@ -28,21 +34,16 @@
     "status": {
       "type": "string",
       "enum": [
-        "draft",
-        "approved",
-        "submitted",
-        "overturned",
-        "upheld",
-        "rejected"
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED"
       ],
       "enumColors": [
-        "gray",
-        "blue",
-        "purple",
+        "yellow",
         "green",
-        "red",
         "red"
-      ]
+      ],
+      "description": "Appeal lifecycle \u2014 restricted to the Module 1 enum"
     },
     "citations": {
       "type": "array",
@@ -79,8 +80,10 @@
     }
   },
   "required": [
-    "claim_number",
-    "payer_name"
+    "denial_id",
+    "clinical_evidence_quote",
+    "ai_draft_text",
+    "status"
   ],
   "rls": {
     "read": {

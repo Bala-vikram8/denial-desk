@@ -1,4 +1,5 @@
-export const OPEN_STATUSES = ["queued", "triaged", "drafting", "review", "submitted"];
+// Module 1 denial lifecycle: only these two states count as open work.
+export const OPEN_STATUSES = ["AWAITING_TRIAGE", "IN_APPEAL"];
 
 const sumBy = (rows, fn) => rows.reduce((total, row) => total + (Number(fn(row)) || 0), 0);
 const avgBy = (rows, fn) => (rows.length ? sumBy(rows, fn) / rows.length : 0);
@@ -9,10 +10,13 @@ const group = (rows, keyFn) =>
     return acc;
   }, {});
 
+const isResolved = (d) => d.status === "RESOLVED";
+const isOverturned = (d) => d.status === "RESOLVED" && d.outcome === "overturned";
+
 export function computeMetrics(denials = [], appeals = []) {
   const open = denials.filter((d) => OPEN_STATUSES.includes(d.status));
-  const resolved = denials.filter((d) => d.status === "overturned" || d.status === "upheld");
-  const overturned = denials.filter((d) => d.status === "overturned");
+  const resolved = denials.filter(isResolved);
+  const overturned = denials.filter(isOverturned);
 
   const recoveredFromDenials = sumBy(denials, (d) => d.recovered_amount);
   const recovered = recoveredFromDenials || sumBy(appeals, (a) => a.recovered_amount);
@@ -20,15 +24,15 @@ export function computeMetrics(denials = [], appeals = []) {
 
   const byPayer = Object.entries(group(denials, (d) => d.payer_name))
     .map(([payer, rows]) => {
-      const payerResolved = rows.filter((r) => r.status === "overturned" || r.status === "upheld");
+      const payerResolved = rows.filter(isResolved);
       return {
         payer,
         count: rows.length,
-        denied: sumBy(rows, (r) => r.denied_amount),
-        atRisk: sumBy(rows.filter((r) => OPEN_STATUSES.includes(r.status)), (r) => r.denied_amount),
+        denied: sumBy(rows, (r) => r.at_risk_amount),
+        atRisk: sumBy(rows.filter((d) => OPEN_STATUSES.includes(d.status)), (r) => r.at_risk_amount),
         recovered: sumBy(rows, (r) => r.recovered_amount),
         overturnRate: payerResolved.length
-          ? Math.round((rows.filter((r) => r.status === "overturned").length / payerResolved.length) * 100)
+          ? Math.round((rows.filter(isOverturned).length / payerResolved.length) * 100)
           : 0,
         avgDays: Math.round(avgBy(payerResolved, (r) => r.days_to_resolve)),
         resolved: payerResolved.length,
@@ -40,7 +44,7 @@ export function computeMetrics(denials = [], appeals = []) {
     .map(([reason, rows]) => ({
       reason,
       count: rows.length,
-      denied: sumBy(rows, (r) => r.denied_amount),
+      denied: sumBy(rows, (r) => r.at_risk_amount),
       recovered: sumBy(rows, (r) => r.recovered_amount),
     }))
     .sort((a, b) => b.denied - a.denied);
@@ -61,16 +65,16 @@ export function computeMetrics(denials = [], appeals = []) {
       };
       months.push(seen[key]);
     }
-    seen[key].denied += Number(d.denied_amount) || 0;
+    seen[key].denied += Number(d.at_risk_amount) || 0;
     seen[key].recovered += Number(d.recovered_amount) || 0;
     seen[key].count += 1;
   });
   months.sort((a, b) => a.key.localeCompare(b.key));
 
   return {
-    totalDenied: sumBy(denials, (d) => d.denied_amount),
+    totalDenied: sumBy(denials, (d) => d.at_risk_amount),
     recovered,
-    atRisk: sumBy(open, (d) => d.denied_amount),
+    atRisk: sumBy(open, (d) => d.at_risk_amount),
     expectedValue: sumBy(open, (d) => d.ai_expected_value),
     openCount: open.length,
     overturnRate: resolvedCount ? Math.round((overturned.length / resolvedCount) * 100) : 0,
