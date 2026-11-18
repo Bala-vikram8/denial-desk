@@ -4,7 +4,7 @@
   "properties": {
     "claim_id": {
       "type": "string",
-      "description": "Module 1 FK: id of the parent Claim (denials.claim_id \u2192 claims.id)"
+      "description": "Claim record id this denial belongs to"
     },
     "claim_number": {
       "type": "string"
@@ -22,7 +22,7 @@
       "type": "string",
       "format": "date"
     },
-    "carc_code": {
+    "denial_code": {
       "type": "string",
       "enum": [
         "CO-16",
@@ -30,31 +30,23 @@
         "PR-27",
         "CO-29",
         "CO-50",
-        "CO-11",
-        "CO-45"
+        "CO-11"
       ],
       "enumColors": [
         "gray",
         "yellow",
         "blue",
         "purple",
-        "red",
         "pink",
-        "gray"
-      ],
-      "description": "Claim Adjustment Reason Code sent by the payer (denials.carc_code)"
+        "red"
+      ]
     },
     "denial_reason": {
       "type": "string",
       "description": "Free-text reason exactly as the payer sent it"
     },
-    "at_risk_amount": {
-      "type": "number",
-      "description": "Dollars at risk, >= 0.00 and <= parent claim total_charged (denials.at_risk_amount)"
-    },
-    "win_probability": {
-      "type": "number",
-      "description": "Modeled appeal win probability, 0.00-100.00 (denials.win_probability)"
+    "denied_amount": {
+      "type": "number"
     },
     "denial_date": {
       "type": "string",
@@ -71,30 +63,25 @@
     "status": {
       "type": "string",
       "enum": [
-        "AWAITING_TRIAGE",
-        "IN_APPEAL",
-        "RESOLVED",
-        "UNAPPEALABLE"
+        "queued",
+        "triaged",
+        "drafting",
+        "review",
+        "submitted",
+        "overturned",
+        "upheld",
+        "written_off"
       ],
       "enumColors": [
         "gray",
+        "blue",
         "yellow",
+        "yellow",
+        "purple",
         "green",
+        "red",
         "gray"
-      ],
-      "description": "Denial lifecycle \u2014 restricted to the Module 1 enum"
-    },
-    "outcome": {
-      "type": "string",
-      "enum": [
-        "overturned",
-        "upheld"
-      ],
-      "enumColors": [
-        "green",
-        "red"
-      ],
-      "description": "Payer decision once status is RESOLVED"
+      ]
     },
     "ai_category": {
       "type": "string",
@@ -132,9 +119,13 @@
         "red"
       ]
     },
+    "ai_win_probability": {
+      "type": "number",
+      "description": "Percent likelihood of overturn"
+    },
     "ai_expected_value": {
       "type": "number",
-      "description": "at_risk_amount x win probability"
+      "description": "denied_amount x win probability"
     },
     "ai_confidence": {
       "type": "number",
@@ -166,14 +157,10 @@
     }
   },
   "required": [
-    "claim_id",
     "claim_number",
     "payer_name",
-    "carc_code",
-    "at_risk_amount",
-    "win_probability",
-    "denial_date",
-    "status"
+    "denial_code",
+    "denied_amount"
   ],
   "rls": {
     "read": {

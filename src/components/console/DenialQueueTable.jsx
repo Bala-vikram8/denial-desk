@@ -34,7 +34,7 @@ export default function DenialQueueTable({ denials = [], triagingId, onTriage })
                       params={{ denialId: d.id }}
                       className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-foreground hover:border-accent hover:text-accent"
                     >
-                      {d.carc_code}
+                      {d.denial_code}
                     </Link>
                   </td>
                   <td className="px-3 py-2.5 text-[12.5px] text-foreground">{d.payer_name}</td>
@@ -49,10 +49,10 @@ export default function DenialQueueTable({ denials = [], triagingId, onTriage })
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right nums text-[12.5px] text-foreground">
-                    {money(d.at_risk_amount)}
+                    {money(d.denied_amount)}
                   </td>
                   <td className="px-3 py-2.5 text-right nums text-[12.5px] text-muted-foreground">
-                    {d.win_probability ? pct(d.win_probability) : "—"}
+                    {d.ai_win_probability ? pct(d.ai_win_probability) : "—"}
                   </td>
                   <td className="px-3 py-2.5 text-right nums text-[12.5px] font-semibold text-foreground">
                     {d.ai_expected_value ? money(d.ai_expected_value) : "—"}

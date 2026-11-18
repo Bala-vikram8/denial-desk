@@ -38,7 +38,7 @@ export default function ActivityTimeline({ logs = [], title = "Activity trail" }
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12px] font-medium text-foreground">{entry.action}</span>
                   <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.06em] text-muted-foreground">
-                    {dateTimeShort(entry.performed_at || entry.created_date)}
+                    {dateTimeShort(entry.occurred_at || entry.created_date)}
                   </span>
                 </div>
                 {entry.detail && (

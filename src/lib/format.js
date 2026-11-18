@@ -54,24 +54,10 @@ export const monthKey = (value) => {
 
 export const label = (value) =>
   String(value ?? "")
-    .toLowerCase()
     .replace(/_/g, " ")
     .replace(/^\w/, (c) => c.toUpperCase());
 
-// Claim.status is the strict adjudication enum; pipeline_stage carries prep.
-export const claimStage = (claim) => claim?.pipeline_stage || claim?.status;
-
 export const STATUS_TONE = {
-  SUBMITTED: "purple",
-  DENIED: "red",
-  PAID: "green",
-  WRITTEN_OFF: "gray",
-  AWAITING_TRIAGE: "gray",
-  IN_APPEAL: "amber",
-  RESOLVED: "green",
-  UNAPPEALABLE: "gray",
-  PENDING_REVIEW: "amber",
-  APPROVED: "green",
   intake: "gray",
   scrubbing: "amber",
   needs_fix: "red",

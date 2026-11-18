@@ -11,7 +11,7 @@ export function useDenialDetail(denialId) {
     const [claim, appeals, logs] = await Promise.all([
       denial.claim_id ? base44.entities.Claim.get(denial.claim_id).catch(() => null) : null,
       base44.entities.Appeal.filter({ denial_id: denialId }, { sort: "-created_date", limit: 20 }).then(asArray),
-      base44.entities.ActivityLog.filter({ denial_id: denialId }, { sort: "-performed_at", limit: 50 }).then(
+      base44.entities.ActivityLog.filter({ denial_id: denialId }, { sort: "-occurred_at", limit: 50 }).then(
         asArray,
       ),
     ]);

@@ -5,13 +5,13 @@ import PageHeader from "@/components/console/PageHeader";
 import StatusPill from "@/components/console/StatusPill";
 import { base44 } from "@/api/base44Client";
 import { asArray } from "@/lib/sdk";
-import { money, dateShort, claimStage } from "@/lib/format";
+import { money, dateShort } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/claims/")({
   component: ClaimsPage,
 });
 
-const STATUSES = ["", "intake", "needs_fix", "ready", "SUBMITTED", "DENIED", "PAID", "WRITTEN_OFF"];
+const STATUSES = ["", "intake", "needs_fix", "ready", "submitted", "denied", "paid"];
 
 export default function ClaimsPage() {
   const [claims, setClaims] = useState(null);
@@ -41,7 +41,7 @@ export default function ClaimsPage() {
     const q = query.trim().toLowerCase();
     return (claims ?? []).filter(
       (c) =>
-        (!status || claimStage(c) === status) &&
+        (!status || c.status === status) &&
         (!payer || c.payer_name === payer) &&
         (!q ||
           c.claim_number?.toLowerCase().includes(q) ||
@@ -50,7 +50,7 @@ export default function ClaimsPage() {
     );
   }, [claims, query, status, payer]);
 
-  const billed = rows.reduce((sum, c) => sum + (Number(c.total_charged) || 0), 0);
+  const billed = rows.reduce((sum, c) => sum + (Number(c.billed_amount) || 0), 0);
 
   return (
     <div className="space-y-5">
@@ -128,7 +128,7 @@ export default function ClaimsPage() {
                       {dateShort(c.service_date)}
                     </td>
                     <td className="px-3 py-2 text-right nums text-[12px] text-foreground">
-                      {money(c.total_charged)}
+                      {money(c.billed_amount)}
                     </td>
                     <td className="px-3 py-2 text-right">
                       {c.scrubbed_at ? (
@@ -148,7 +148,7 @@ export default function ClaimsPage() {
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      <StatusPill value={claimStage(c)} />
+                      <StatusPill value={c.status} />
                     </td>
                     <td className="px-3 py-2 text-right">
                       <Link

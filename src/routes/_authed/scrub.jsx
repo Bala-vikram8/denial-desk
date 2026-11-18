@@ -59,8 +59,8 @@ export default function ScrubPage() {
   const buckets = useMemo(() => {
     const all = claims ?? [];
     return {
-      review: all.filter((c) => REVIEW_STATUSES.includes(c.pipeline_stage)),
-      ready: all.filter((c) => c.pipeline_stage === "ready"),
+      review: all.filter((c) => REVIEW_STATUSES.includes(c.status)),
+      ready: all.filter((c) => c.status === "ready"),
       all,
     };
   }, [claims]);
@@ -70,8 +70,8 @@ export default function ScrubPage() {
   const payer = payers.find((p) => p.name === selected?.payer_name);
   const unscubbed = buckets.review.filter((c) => !c.scrubbed_at);
   const atRisk = (claims ?? [])
-    .filter((c) => REVIEW_STATUSES.includes(c.pipeline_stage))
-    .reduce((sum, c) => sum + (Number(c.total_charged) || 0), 0);
+    .filter((c) => REVIEW_STATUSES.includes(c.status))
+    .reduce((sum, c) => sum + (Number(c.billed_amount) || 0), 0);
 
   const runBatch = async () => {
     const queue = unscubbed.slice(0, 3);

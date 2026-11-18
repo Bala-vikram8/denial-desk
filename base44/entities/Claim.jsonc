@@ -6,18 +6,6 @@
       "type": "string",
       "description": "Payer-facing claim control number"
     },
-    "payer_id": {
-      "type": "string",
-      "description": "Module 1 FK: id of the parent Payer record (claims.payer_id \u2192 payers.id)"
-    },
-    "payer_name": {
-      "type": "string",
-      "description": "Denormalized payer name for display"
-    },
-    "patient_id": {
-      "type": "string",
-      "description": "Stable synthetic patient identifier (claims.patient_id)"
-    },
     "patient_name": {
       "type": "string",
       "description": "Synthetic patient name"
@@ -25,6 +13,9 @@
     "patient_dob": {
       "type": "string",
       "format": "date"
+    },
+    "payer_name": {
+      "type": "string"
     },
     "provider_name": {
       "type": "string"
@@ -47,13 +38,17 @@
         "purple"
       ]
     },
-    "cpt_code": {
-      "type": "string",
-      "description": "Primary procedure code (claims.cpt_code)"
+    "cpt_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     },
-    "icd10_code": {
-      "type": "string",
-      "description": "Primary diagnosis code (claims.icd10_code)"
+    "icd_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     },
     "modifiers": {
       "type": "array",
@@ -61,47 +56,29 @@
         "type": "string"
       }
     },
-    "total_charged": {
-      "type": "number",
-      "description": "Billed amount, >= 0.00, 2 decimals (claims.total_charged)"
-    },
-    "total_allowed": {
-      "type": "number",
-      "description": "Contractual allowed amount, 0.00 <= total_allowed <= total_charged (claims.total_allowed)"
+    "billed_amount": {
+      "type": "number"
     },
     "status": {
-      "type": "string",
-      "enum": [
-        "SUBMITTED",
-        "DENIED",
-        "PAID",
-        "WRITTEN_OFF"
-      ],
-      "enumColors": [
-        "purple",
-        "red",
-        "green",
-        "gray"
-      ],
-      "description": "Adjudication state \u2014 restricted to the Module 1 enum"
-    },
-    "pipeline_stage": {
       "type": "string",
       "enum": [
         "intake",
         "scrubbing",
         "needs_fix",
         "ready",
-        "submitted"
+        "submitted",
+        "denied",
+        "paid"
       ],
       "enumColors": [
         "gray",
         "yellow",
         "red",
         "blue",
-        "purple"
-      ],
-      "description": "Internal prep stage before the payer adjudicates the claim"
+        "purple",
+        "red",
+        "green"
+      ]
     },
     "risk_score": {
       "type": "number",
@@ -161,14 +138,8 @@
   },
   "required": [
     "claim_number",
-    "payer_id",
-    "patient_id",
-    "cpt_code",
-    "icd10_code",
-    "service_date",
-    "total_charged",
-    "total_allowed",
-    "status"
+    "payer_name",
+    "billed_amount"
   ],
   "rls": {
     "read": {
