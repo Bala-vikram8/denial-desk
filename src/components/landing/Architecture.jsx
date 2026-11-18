@@ -2,6 +2,7 @@ import { Database, Cpu, ShieldCheck, GitCompareArrows } from "lucide-react";
 import Module1Spec from "@/components/landing/Module1Spec";
 import Module2Spec from "@/components/landing/Module2Spec";
 import Module3Spec from "@/components/landing/Module3Spec";
+import SelfTestSuite from "@/components/landing/SelfTestSuite";
 
 const NOTES = [
   {
@@ -90,6 +91,7 @@ export default function Architecture() {
           </div>
         </div>
 
+        <SelfTestSuite />
         <Module1Spec />
         <Module2Spec />
         <Module3Spec />

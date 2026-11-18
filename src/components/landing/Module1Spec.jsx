@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { ChevronDown, Database, Copy, Check } from "lucide-react";
-import { MODULE1_DDL } from "@/lib/module1Ddl";
+import { MODULE1_DDL, MODULE1_TRANSACTION_NOTE } from "@/lib/module1Ddl";
 
 const RULES = [
   "NOT NULL + CHECK constraints: amounts stay inside their parents, win probability stays 0–100, statuses are enumerated.",
   "Every foreign key is ON DELETE RESTRICT — a claim cannot be orphaned, a denial cannot outlive its claim.",
   "validate_appeal_submission() blocks appeals on closed claims, on contractual write-offs, and on clinical evidence that belongs to another claim.",
   "activity_log is append-only: no UPDATE, no DELETE, one row per state transition and per blocked attempt.",
+  "BLOCKED_INVALID_APPEAL is written by the application in a separate, already-committed transaction — never inside the transaction the trigger rolls back.",
 ];
 
 export default function Module1Spec() {
@@ -56,6 +57,24 @@ export default function Module1Spec() {
                 <p className="text-[11.5px] leading-relaxed text-muted-foreground">{rule}</p>
               </div>
             ))}
+          </div>
+
+          <div className="border-t border-border bg-muted/40 px-4 py-3.5">
+            <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-red-800">
+              Transaction boundary · why the blocked-attempt row survives
+            </div>
+            <p className="mt-1.5 max-w-3xl text-[11.5px] leading-relaxed text-muted-foreground">
+              A plpgsql trigger that vetoes a write with <span className="font-mono">RAISE EXCEPTION</span>{" "}
+              aborts the whole transaction. Any audit row inserted inside that transaction is rolled back
+              with the rejected appeal — the log would disappear in exactly the case it exists to prove. So
+              the guardrail runs in two transactions: the immutable{" "}
+              <span className="font-mono">BLOCKED_INVALID_APPEAL</span> row is committed first by{" "}
+              <span className="font-mono">validateAppealSubmission()</span>, then the appeals insert is
+              attempted and rolls back alone. The audit trail is durable before the write is even tried.
+            </p>
+            <pre className="mt-2.5 overflow-x-auto rounded border border-border bg-background px-3 py-2 font-mono text-[10px] leading-[1.7] text-foreground/80">
+              <code>{MODULE1_TRANSACTION_NOTE}</code>
+            </pre>
           </div>
 
           <div className="border-t border-border bg-primary">

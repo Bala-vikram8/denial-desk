@@ -5,6 +5,7 @@ import {
   ListFilter,
   Gavel,
   FileText,
+  Bot,
   LogOut,
   ExternalLink,
   ShieldCheck,
@@ -17,6 +18,7 @@ const NAV = [
   { to: "/denials", label: "Denial queue", icon: ListFilter },
   { to: "/appeals", label: "Appeals", icon: Gavel },
   { to: "/claims", label: "Claims", icon: FileText },
+  { to: "/copilot", label: "Audit copilot", icon: Bot },
 ];
 
 export default function ConsoleShell({ children }) {

@@ -85,6 +85,11 @@ export default function DenialQueueTable({ denials = [], triagingId, onTriage })
                       {dateShort(d.appeal_deadline)}
                       {deadline !== null && deadline >= 0 ? ` · ${deadline}d` : ""}
                     </span>
+                    {d.deadline_risk === "URGENT_DEADLINE_RISK" && (
+                      <span className="mt-[3px] block font-mono text-[8px] uppercase tracking-[0.06em] text-red-700">
+                        urgent deadline
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     {d.status === "queued" || !d.ai_category ? (

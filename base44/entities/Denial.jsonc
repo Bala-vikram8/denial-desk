@@ -16,7 +16,7 @@
     },
     "win_probability": {
       "type": "number",
-      "description": "Module 2B: calibrated win probability, 0.00-100.00. Never a model guess."
+      "description": "Module 2B: calibrated win probability, 0.00-95.00. Never a model guess."
     },
     "denial_status": {
       "type": "string",
@@ -53,6 +53,18 @@
     "routing_detail": {
       "type": "string",
       "description": "Module 2A: the deterministic next step for this route."
+    },
+    "deadline_risk": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "URGENT_DEADLINE_RISK"
+      ],
+      "enumColors": [
+        "gray",
+        "red"
+      ],
+      "description": "Appeal deadline workflow: set to URGENT_DEADLINE_RISK when the timely filing deadline falls within 14 days."
     },
     "calibration": {
       "type": "object",

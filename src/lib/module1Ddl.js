@@ -106,4 +106,40 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_validate_appeal
     BEFORE INSERT OR UPDATE ON appeals
     FOR EACH ROW
-    EXECUTE FUNCTION validate_appeal_submission();`;
+    EXECUTE FUNCTION validate_appeal_submission();
+
+-- ---------------------------------------------------------------------------
+-- Why BLOCKED_INVALID_APPEAL lives OUTSIDE this transaction
+-- ---------------------------------------------------------------------------
+-- The trigger vetoes an invalid appeal with RAISE EXCEPTION. In PostgreSQL that
+-- aborts the whole transaction: every row written in it is rolled back. A log
+-- INSERT issued by the trigger, or by anything else inside the same
+-- transaction, is therefore discarded in exactly the case that matters — the
+-- attempt that was blocked. A trigger cannot both reject the write and leave
+-- proof behind.
+--
+-- So the block is logged BEFORE the attempt, in its own committed transaction,
+-- by the application layer (validateAppealSubmission):
+--
+--   -- transaction B: committed on its own, survives any rollback
+--   INSERT INTO activity_log (entity_type, entity_id, action, payload)
+--   VALUES ('appeal', :denial_id, 'BLOCKED_INVALID_APPEAL', :rule_payload);
+--   COMMIT;
+--
+--   -- transaction A: the attempt
+--   BEGIN;
+--     INSERT INTO appeals (...) VALUES (...);   -- trigger raises, A rolls back
+--   ROLLBACK;                                   -- A only, B is already durable
+--
+-- Ordering is the guardrail: the audit row is durable before the rejected write
+-- is even attempted, so a blocked appeal can never disappear from the trail.`;
+
+// Shown on the architecture page next to the DDL, not part of the copyable schema.
+export const MODULE1_TRANSACTION_NOTE = `INSERT INTO activity_log (entity_type, entity_id, action, payload)
+VALUES ('appeal', :denial_id, 'BLOCKED_INVALID_APPEAL', :rule_payload);
+-- transaction B commits here, on its own
+
+BEGIN;
+  INSERT INTO appeals (denial_id, evidence_id, ai_draft_text, ...);
+  -- trg_validate_appeal raises: this statement and transaction A roll back
+ROLLBACK;  -- A only; the audit row above is already durable`;

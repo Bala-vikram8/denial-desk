@@ -1,0 +1,45 @@
+{
+  "description": "Every Monday morning, compares each payer's denial rate and CARC frequency against the peer average and logs PAYER_ANOMALY_DETECTED for any measure above 1.5x baseline.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * 1",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Payer Performance Alerting",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "payer_performance_alerting",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan_payers": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/ops/payer-anomalies",
+            "method": "POST"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Compare payers to peer baseline",
+            "description": "1.5x threshold \u00b7 denial rate and CARC mix"
+          }
+        }
+      }
+    ]
+  }
+}

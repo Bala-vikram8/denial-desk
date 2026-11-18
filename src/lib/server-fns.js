@@ -16,6 +16,7 @@ import {
   timelyFilingDaysFor,
 } from "@/lib/module2";
 import { verifyAppealGrounding } from "@/lib/module3";
+import { runSelfTest } from "@/lib/selftest.server";
 
 export const getServerInfo = createServerFn({ method: "GET" }).handler(async () => ({
   renderedAt: new Date().toISOString(),
@@ -149,7 +150,8 @@ export const triageDenial = createServerFn({ method: "POST" })
     // Module 2B: the win probability is arithmetic over observed outcomes.
     const calibration = calibrateWinProbability({
       index: buildHistoryIndex(allDenials.filter((d) => d.id !== denial.id)),
-      payerKey: payer?.id ?? denial.payer_name,
+      // Denials carry payer_name, so the history bucket is keyed on it everywhere.
+      payerKey: denial.payer_name,
       carcCode: carc,
       atRiskAmount: denial.at_risk_amount ?? denial.denied_amount,
       denialDate: denial.denial_date,
@@ -433,6 +435,88 @@ Requirements: 250-400 words, plain business letter (no markdown headers, no plac
  * Appeal review: approve, reject or record the payer's decision.
  * Every write re-runs the Module 1 guardrail first.
  * ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ *
+ * Module 2B — the base rate is not frozen at triage. The moment a payer
+ * decision lands, every open denial in that (payer, CARC) bucket is
+ * re-scored from the new observed history.
+ * ------------------------------------------------------------------ */
+const OUTCOME_STATUSES = ["overturned", "upheld"];
+
+async function resyncBucketCalibration(base44, { payerName, carcCode, actorName }) {
+  if (!payerName || !carcCode) return null;
+
+  const denials = asArray(await base44.entities.Denial.list());
+  const index = buildHistoryIndex(denials);
+  const target = String(carcCode).toUpperCase();
+  const bucket = denials.filter(
+    (d) =>
+      String(d.payer_name ?? "") === String(payerName) &&
+      String(d.carc_code ?? d.denial_code).toUpperCase() === target &&
+      !["overturned", "upheld", "written_off"].includes(d.status),
+  );
+  if (!bucket.length) return { rescored: 0, base_rate: null };
+
+  const payer = asArray(await base44.entities.Payer.list()).find((p) => p.name === payerName) ?? null;
+  const timelyFilingDays = timelyFilingDaysFor(payer);
+  const rescored = [];
+
+  for (const denial of bucket) {
+    const route = classifyAdjustment(denial.carc_code ?? denial.denial_code);
+    if (route.routingClass === "CONTRACTUAL_WRITE_OFF") continue;
+
+    // Hold the claim's own modifiers steady; only the observed base rate moved.
+    const prior = denial.calibration ?? {};
+    const calibration = calibrateWinProbability({
+      index,
+      payerKey: denial.payer_name,
+      carcCode: denial.carc_code ?? denial.denial_code,
+      atRiskAmount: denial.at_risk_amount ?? denial.denied_amount,
+      denialDate: denial.denial_date,
+      timelyFilingDays,
+      evidenceVerified: Number(prior.evidence_modifier) > 0,
+      priorAuthOnFile: Number(prior.auth_modifier) > 0,
+    });
+
+    await base44.entities.Denial.update(denial.id, {
+      win_probability: roundPercent(calibration.final_probability),
+      ai_win_probability: calibration.final_probability,
+      ai_expected_value: calibration.expected_value,
+      calibration: { ...calibration, llm_win_guess: prior.llm_win_guess ?? null },
+    });
+    rescored.push(denial.id);
+  }
+
+  const sample = calibrateWinProbability({
+    index,
+    payerKey: payerName,
+    carcCode,
+    atRiskAmount: 0,
+    denialDate: new Date().toISOString().slice(0, 10),
+    timelyFilingDays,
+  });
+
+  await log(base44, actorName, {
+    entity_type: "payer",
+    entity_id: payer?.id ?? payerName,
+    denial_id: bucket[0]?.id,
+    actor: "system",
+    action: "CALIBRATION_BASE_RATE_RECOMPUTED",
+    detail: `${payerName} · ${target} · base rate now ${sample.base_rate.toFixed(2)}% from ${sample.sample_size} resolved · ${rescored.length} open denial(s) re-scored · ceiling ${sample.ceiling.toFixed(2)}%`,
+    payload: {
+      payer_name: payerName,
+      carc_code: target,
+      base_rate: sample.base_rate,
+      sample_size: sample.sample_size,
+      overturns: sample.overturns,
+      rescored_denials: rescored.length,
+      ceiling: sample.ceiling,
+    },
+    occurred_at: new Date().toISOString(),
+  });
+
+  return { rescored: rescored.length, base_rate: sample.base_rate, sample_size: sample.sample_size };
+}
+
 const AppealPatch = z.object({
   status: z.enum(["draft", "approved", "submitted", "overturned", "upheld", "rejected"]).optional(),
   final_text: z.string().optional(),
@@ -524,6 +608,15 @@ export const updateAppeal = createServerFn({ method: "POST" })
       });
     }
 
+    // A recorded payer decision changes the observed history, so the bucket re-scores.
+    const recalibration = OUTCOME_STATUSES.includes(data.patch.status)
+      ? await resyncBucketCalibration(base44, {
+          payerName: denial.payer_name,
+          carcCode: denial.carc_code ?? denial.denial_code,
+          actorName: context.user?.email,
+        })
+      : null;
+
     await log(base44, context.user?.email, {
       denial_id: denial.id,
       claim_id: denial.claim_id,
@@ -542,7 +635,7 @@ export const updateAppeal = createServerFn({ method: "POST" })
       occurred_at: new Date().toISOString(),
     });
 
-    return { ...appeal, ...appealPatch };
+    return { ...appeal, ...appealPatch, recalibration };
   });
 
 /* ------------------------------------------------------------------ *
@@ -627,7 +720,7 @@ export const ingestX12Remittance = createServerFn({ method: "POST" })
         const denialDate = remit.receivedDate || today;
         const calibration = calibrateWinProbability({
           index,
-          payerKey: payer?.id ?? claim.payer_name,
+          payerKey: claim.payer_name,
           carcCode: carc,
           atRiskAmount: atRisk,
           denialDate,
@@ -767,3 +860,12 @@ export const submitCorrectedClaim = createServerFn({ method: "POST" })
 
     return { claim_id: claim.id, modifiers, prior_auth_on_file: Boolean(auth) || Boolean(claim.prior_auth_on_file) };
   });
+
+/* ------------------------------------------------------------------ *
+ * The 5-assertion self test a reviewer runs from the architecture page.
+ * It creates its own fixture claim and removes it in the same request;
+ * only the immutable audit rows it writes can outlive the run.
+ * ------------------------------------------------------------------ */
+export const runGuardrailSelfTest = createServerFn({ method: "POST" }).handler(async ({ context }) =>
+  runSelfTest(context.getBase44().asServiceRole, "architecture self test"),
+);

@@ -20,6 +20,8 @@ export const ROUTING_LABEL = {
 export const CALIBRATION_PRIOR = 50;
 export const EVIDENCE_MODIFIER = 15;
 export const AUTH_MODIFIER = 10;
+// A calibrated probability is an estimate, never a certainty: 95.00% is the ceiling.
+export const WIN_PROBABILITY_CEILING = 95;
 
 const WRITE_OFF_CODES = ["CO-45"];
 const ADMIN_CODES = ["CO-16", "CO-97"];
@@ -138,7 +140,10 @@ export function calibrateWinProbability({
   const filing_expired = Boolean(deadline) && String(today).slice(0, 10) > deadline;
 
   const blended = roundPercent(base_rate + evidence_modifier + auth_modifier);
-  const final_probability = filing_expired ? 0 : Math.min(100, Math.max(0, blended));
+  const capped = !filing_expired && blended > WIN_PROBABILITY_CEILING;
+  const final_probability = filing_expired
+    ? 0
+    : Math.min(WIN_PROBABILITY_CEILING, Math.max(0, blended));
   const expected_value = roundMoney((Number(atRiskAmount) || 0) * (final_probability / 100));
 
   return {
@@ -152,6 +157,8 @@ export function calibrateWinProbability({
     filing_expired,
     timely_filing_days: timelyFilingDays,
     timely_filing_deadline: deadline,
+    ceiling: WIN_PROBABILITY_CEILING,
+    capped,
     final_probability,
     expected_value,
     formula: `${
@@ -159,7 +166,9 @@ export function calibrateWinProbability({
         ? `${stats.overturned}/${stats.resolved} resolved → ${base_rate.toFixed(2)}% base`
         : `no resolved history → ${CALIBRATION_PRIOR.toFixed(2)}% prior`
     } + ${evidence_modifier.toFixed(2)}% evidence + ${auth_modifier.toFixed(2)}% prior auth = ${
-      filing_expired ? "0.00% (timely filing expired)" : `${final_probability.toFixed(2)}%`
+      filing_expired
+        ? "0.00% (timely filing expired)"
+        : `${final_probability.toFixed(2)}%${capped ? ` (${WIN_PROBABILITY_CEILING.toFixed(2)}% ceiling)` : ""}`
     }`,
     computed_at: new Date().toISOString(),
   };

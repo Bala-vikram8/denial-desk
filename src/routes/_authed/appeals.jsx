@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, GitCompareArrows } from "lucide-react";
 import PageHeader from "@/components/console/PageHeader";
 import StatusPill from "@/components/console/StatusPill";
+import GroundingBadge from "@/components/console/GroundingBadge";
 import KpiTile from "@/components/console/KpiTile";
 import { base44 } from "@/api/base44Client";
 import { asArray } from "@/lib/sdk";
@@ -109,12 +110,13 @@ export default function AppealsPage() {
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-card">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[880px] border-collapse text-left">
+            <table className="w-full min-w-[1040px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-muted/40 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
                   <th className="px-3 py-2 font-normal">Claim</th>
                   <th className="px-3 py-2 font-normal">Payer</th>
                   <th className="px-3 py-2 font-normal">CARC</th>
+                  <th className="px-3 py-2 font-normal">Grounding · Module 3</th>
                   <th className="px-3 py-2 font-normal">Status</th>
                   <th className="px-3 py-2 text-right font-normal">Human edit</th>
                   <th className="px-3 py-2 text-right font-normal">Recovered</th>
@@ -133,6 +135,9 @@ export default function AppealsPage() {
                         <span className="rounded border border-border bg-muted px-1 py-[1px] font-mono text-[9.5px] text-muted-foreground">
                           {a.denial_code}
                         </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <GroundingBadge grounding={a.grounding} status={a.grounding_status} />
                       </td>
                       <td className="px-3 py-2">
                         <StatusPill value={a.status} />
@@ -171,7 +176,7 @@ export default function AppealsPage() {
                 })}
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
+                    <td colSpan={9} className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
                       No appeals with this status.
                     </td>
                   </tr>

@@ -1,0 +1,45 @@
+{
+  "description": "Scans open appealable denials every morning and escalates any whose timely filing deadline (denial_date + the payer's timely_filing_days) falls inside 14 days.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "30 6 * * *",
+      "one_time_date": null,
+      "timezone": "America/Chicago",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Appeal Deadline Management",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "appeal_deadline_management",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan_deadlines": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/ops/appeal-deadlines",
+            "method": "POST"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Scan timely filing deadlines",
+            "description": "14-day window \u00b7 flags URGENT_DEADLINE_RISK"
+          }
+        }
+      }
+    ]
+  }
+}
