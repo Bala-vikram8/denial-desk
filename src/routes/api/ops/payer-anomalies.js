@@ -71,7 +71,11 @@ export const Route = createFileRoute("/api/ops/payer-anomalies")({
           peerCarcShare[key] = round2((peerCarcShare[key] / totalDenials) * 100);
         }
 
+        // Append-only audit: a rerun never deletes or rewrites an earlier
+        // PAYER_ANOMALY_DETECTED row. Every scan is tagged with its own batch id
+        // so the history can be lined up against the weekly schedule.
         const now = new Date().toISOString();
+        const run_id = `ppa-${now}`;
         const results = [];
 
         for (const profile of profiles) {
@@ -107,6 +111,7 @@ export const Route = createFileRoute("/api/ops/payer-anomalies")({
               entity_id: profile.payer.id,
               action: "PAYER_ANOMALY_DETECTED",
               payload: {
+                run_id,
                 payer_name: profile.payer.name,
                 denial_rate: profile.denial_rate,
                 peer_denial_rate,
@@ -142,6 +147,7 @@ export const Route = createFileRoute("/api/ops/payer-anomalies")({
         const anomalyCount = results.reduce((sum, r) => sum + r.anomalies.length, 0);
 
         return Response.json({
+          run_id,
           baseline_multiplier: BASELINE_MULTIPLIER,
           peer_denial_rate,
           payers_evaluated: results.length,

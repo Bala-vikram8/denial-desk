@@ -27,8 +27,12 @@ export const Route = createFileRoute("/api/ops/appeal-deadlines")({
           base44.entities.Payer.list().then(asArray),
         ]);
 
+        // Append-only audit: a rerun never deletes an earlier
+        // ESCALATED_DEADLINE_RISK row. The history stays intact and each scan
+        // carries its own batch id.
         const today = isoToday();
         const now = new Date().toISOString();
+        const run_id = `adm-${now}`;
         const flagged = [];
         const cleared = [];
 
@@ -69,7 +73,7 @@ export const Route = createFileRoute("/api/ops/appeal-deadlines")({
                 entity_type: "denial",
                 entity_id: denial.id,
                 action: "ESCALATED_DEADLINE_RISK",
-                payload: { ...row, window_days: WINDOW_DAYS, filing_days: filingDays, rule: "URGENT_DEADLINE_RISK" },
+                payload: { ...row, run_id, window_days: WINDOW_DAYS, filing_days: filingDays, rule: "URGENT_DEADLINE_RISK" },
                 performed_at: now,
                 occurred_at: now,
                 actor: "system",
@@ -85,6 +89,7 @@ export const Route = createFileRoute("/api/ops/appeal-deadlines")({
         }
 
         return Response.json({
+          run_id,
           scanned_open_denials: denials.filter((d) =>
             OPEN_STATUSES.includes(String(d.denial_status ?? "").toUpperCase()),
           ).length,

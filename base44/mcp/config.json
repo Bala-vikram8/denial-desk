@@ -1,3 +1,12 @@
 {
-  "auth": "oauth"
+  "auth": "oauth",
+  "tools": {
+    "entity_overrides": {
+      "ActivityLog": { "operations": ["read"] },
+      "Appeal": { "operations": ["read"] },
+      "Claim": { "operations": ["read"] },
+      "Denial": { "operations": ["read"] },
+      "Payer": { "operations": ["read"] }
+    }
+  }
 }
