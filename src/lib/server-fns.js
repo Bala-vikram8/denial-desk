@@ -13,6 +13,7 @@ import {
   classifyAdjustment,
   buildHistoryIndex,
   calibrateWinProbability,
+  categoryForCarc,
   timelyFilingDaysFor,
 } from "@/lib/module2";
 import { verifyAppealGrounding } from "@/lib/module3";
@@ -151,7 +152,7 @@ export const triageDenial = createServerFn({ method: "POST" })
     const calibration = calibrateWinProbability({
       index: buildHistoryIndex(allDenials.filter((d) => d.id !== denial.id)),
       // Denials carry payer_name, so the history bucket is keyed on it everywhere.
-      payerKey: denial.payer_name,
+      payerKey: denial.payer_name ?? payer?.name,
       carcCode: carc,
       atRiskAmount: denial.at_risk_amount ?? denial.denied_amount,
       denialDate: denial.denial_date,
@@ -160,9 +161,12 @@ export const triageDenial = createServerFn({ method: "POST" })
         (a) => String(a.clinical_evidence_quote ?? "").trim().length >= 40,
       ),
       priorAuthOnFile: Boolean(claim?.prior_auth_on_file),
+      outcomeKnown: denial.denial_status === "RESOLVED",
     });
 
-    let category = route.category;
+    // The CARC decides the category, not the route: a manual-review PR-27 is an
+    // eligibility termination, never a coding error.
+    let category = categoryForCarc(carc) ?? route.category ?? null;
     let difficulty = route.routingClass === "MANUAL_REVIEW" ? "medium" : "easy";
     let confidence = 100;
     let analysis = route.analysis;
@@ -221,7 +225,7 @@ The routing decision and the win probability are computed deterministically outs
           ["category", "difficulty", "confidence", "analysis", "recommended_action"],
         ),
       );
-      category = result?.category ?? route.category;
+      category = categoryForCarc(carc) ?? result?.category ?? "Documentation insufficient";
       difficulty = result?.difficulty ?? "medium";
       confidence = toPercent(result?.confidence);
       analysis = result?.analysis ?? route.analysis;
@@ -262,9 +266,12 @@ The routing decision and the win probability are computed deterministically outs
       entity_type: "denial",
       actor: isWriteOff ? "system" : "ai",
       action: isWriteOff ? "Denial routed to write-off" : "Denial triaged",
-      detail: `${route.routingClass} · ${calibration.formula}`,
+      detail: `${route.routingClass} · ${category} · ${roundPercent(win).toFixed(2)}% win probability · $${calibration.expected_value.toFixed(2)} expected value`,
       payload: {
         routing_class: route.routingClass,
+        category,
+        win_probability: roundPercent(win),
+        expected_value: calibration.expected_value,
         calibration,
         llm_win_guess: llmWinGuess,
         denial_status: patch.denial_status,

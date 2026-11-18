@@ -34,9 +34,24 @@ export default function CalibrationBreakdown({ calibration, value, className = "
                 Module 2B · calibrated probability
               </div>
               <Row
-                label={`Base rate${calibration.has_history === false ? " (no history, prior)" : ""}`}
+                label={`Base rate${
+                  calibration.base_source === "carc_baseline"
+                    ? " (CARC baseline)"
+                    : calibration.base_source === "global_prior"
+                      ? " (global prior)"
+                      : calibration.has_history === false
+                        ? " (prior)"
+                        : ""
+                }`}
                 value={`${pct2(calibration.base_rate)} · ${calibration.overturns ?? 0}/${calibration.sample_size ?? 0}`}
               />
+              {calibration.base_source !== "observed_bucket" && (
+                <p className="font-mono text-[9px] leading-relaxed text-muted-foreground">
+                  {calibration.sample_size
+                    ? `${calibration.overturns}/${calibration.sample_size} observed (${pct2(calibration.bucket_rate)}) is under the ${calibration.min_bucket_sample}-result minimum, so the ${calibration.base_source === "carc_baseline" ? "CARC baseline" : "global prior"} is used`
+                    : `No resolved history for this payer and code, so the ${calibration.base_source === "carc_baseline" ? "CARC baseline" : "global prior"} is used`}
+                </p>
+              )}
               <Row
                 label="Evidence quote"
                 value={calibration.evidence_modifier ? `+${pct2(calibration.evidence_modifier)}` : "+0.00%"}

@@ -168,13 +168,20 @@ Intake is a real X12 835 parser (`src/lib/x12.js`): envelope validation, `CLP` a
 ### 2B: the win probability is arithmetic
 
 ```
-base_rate      = overturned / resolved for this (payer, CARC) bucket, else a 50.00% prior
+base_rate      = overturned / resolved for this (payer, CARC) bucket, but only
+                 once that bucket holds MIN_BUCKET_SAMPLE (3) resolved outcomes
+               = otherwise the empirical CARC baseline (PR-27 25.00%, CO-29 15.00%)
+                 or a 50.00% global prior for an unmapped code
                + 15.00% when a verified clinical evidence quote exists
                + 10.00% when prior auth was on file
 final          = min(95.00, max(0, blended))    -- hard ceiling, never 100%
 final          = 0.00 when the timely filing window has expired
 expected_value = at_risk_amount * final / 100
 ```
+
+An under-sampled bucket is reported, not trusted: `bucket_rate` keeps the observed number, `base_source` names what actually set the base rate, and the formula string reads "1/1 resolved, under the 3-result minimum to 25.00% PR-27 baseline". One resolved denial is an anecdote, and one code's outcomes never leak into another code's bucket.
+
+**The category follows the CARC, not the route.** `categoryForCarc` maps PR-27 to `Eligibility / coverage`, CO-29 to `Timely filing`, CO-16 and CO-11 to `Coding error`, CO-97 to `Bundling / NCCI edit`, CO-50 to `Medical necessity` and CO-45 to `Contractual adjustment`. A PR-27 that lands in manual review stays an eligibility denial, and the triage audit row carries the same category, win probability and expected value the denial detail shows.
 
 Every input is stored: `base_rate`, `sample_size`, `overturns`, both modifiers, the filing deadline, `ceiling`, `capped` and a human-readable `formula` string. The queue, the intake preview and the server all run the same pure function, so any number on screen can be reproduced by hand.
 
