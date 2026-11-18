@@ -4,7 +4,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "Payer display name, e.g. UnitedHealthcare"
+      "description": "Payer display name, e.g. UnitedHealthcare. Module 1: NOT NULL and non-empty."
     },
     "payer_id_code": {
       "type": "string",
@@ -39,7 +39,7 @@
     },
     "timely_filing_days": {
       "type": "number",
-      "description": "Calendar days from service to submit a claim"
+      "description": "Module 1: calendar days from service to submit a claim. Must be > 0."
     },
     "portal": {
       "type": "string",
@@ -58,10 +58,15 @@
     "escalation_note": {
       "type": "string",
       "description": "Who to call and when to escalate"
+    },
+    "contract_terms": {
+      "type": "object",
+      "description": "Module 1: structured contract JSON. Shape: { timely_filing_days: number, requires_prior_auth_cpts: string[] }."
     }
   },
   "required": [
-    "name"
+    "name",
+    "contract_terms"
   ],
   "rls": {
     "read": {

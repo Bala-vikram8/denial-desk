@@ -6,6 +6,46 @@
       "type": "string",
       "description": "Payer-facing claim control number"
     },
+    "payer_id": {
+      "type": "string",
+      "description": "Module 1: parent Payer record id (FK, ON DELETE RESTRICT)."
+    },
+    "patient_id": {
+      "type": "string",
+      "description": "Module 1: synthetic patient identifier, e.g. PT-004182."
+    },
+    "cpt_code": {
+      "type": "string",
+      "description": "Module 1: primary procedure code (the first of cpt_codes)."
+    },
+    "icd10_code": {
+      "type": "string",
+      "description": "Module 1: primary diagnosis code (the first of icd_codes)."
+    },
+    "total_charged": {
+      "type": "number",
+      "description": "Module 1: billed charge as written. Must be >= 0.00, 2 decimals."
+    },
+    "total_allowed": {
+      "type": "number",
+      "description": "Module 1: contracted allowed amount. 0.00 <= total_allowed <= total_charged."
+    },
+    "claim_status": {
+      "type": "string",
+      "enum": [
+        "SUBMITTED",
+        "DENIED",
+        "PAID",
+        "WRITTEN_OFF"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "green",
+        "gray"
+      ],
+      "description": "Module 1: canonical settlement status. The pipeline stage lives on status."
+    },
     "patient_name": {
       "type": "string",
       "description": "Synthetic patient name"
@@ -78,7 +118,8 @@
         "purple",
         "red",
         "green"
-      ]
+      ],
+      "description": "Operational pipeline stage shown in the console."
     },
     "risk_score": {
       "type": "number",
@@ -138,8 +179,14 @@
   },
   "required": [
     "claim_number",
-    "payer_name",
-    "billed_amount"
+    "payer_id",
+    "patient_id",
+    "cpt_code",
+    "icd10_code",
+    "service_date",
+    "total_charged",
+    "total_allowed",
+    "claim_status"
   ],
   "rls": {
     "read": {

@@ -1,4 +1,5 @@
 import { Database, Cpu, ShieldCheck, GitCompareArrows } from "lucide-react";
+import Module1Spec from "@/components/landing/Module1Spec";
 
 const NOTES = [
   {
@@ -87,7 +88,9 @@ export default function Architecture() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 rounded-lg border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+        <Module1Spec />
+
+        <div className="mt-4 flex flex-col gap-2 rounded-lg border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             <span className="font-medium text-foreground">Synthetic data disclosure.</span> No protected
             health information is used. Patients, provider names and payer responses are fabricated in the

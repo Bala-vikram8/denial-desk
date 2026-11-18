@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { base44 } from "@/api/base44Client";
-import { draftAppeal } from "@/lib/server-fns";
+import { draftAppeal, updateAppeal } from "@/lib/server-fns";
 import { editRatio, editSummary, wordDiff } from "@/lib/diff";
 import { money, dateLong, pct } from "@/lib/format";
 import { todayIso, daysBetween } from "@/lib/sdk";
 import DiffView from "@/components/console/DiffView";
 import StatusPill from "@/components/console/StatusPill";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/AuthContext";
 import {
   Sparkles,
   Loader2,
@@ -22,13 +20,14 @@ import {
 } from "lucide-react";
 
 export default function AppealPanel({ denial, appeal, onChanged }) {
-  const { user } = useAuth();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(null);
   const [showDiff, setShowDiff] = useState(false);
   const [outcome, setOutcome] = useState("overturned");
   const [amount, setAmount] = useState("");
+  const [blocked, setBlocked] = useState(null);
   const runDraft = useServerFn(draftAppeal);
+  const runUpdate = useServerFn(updateAppeal);
 
   useEffect(() => {
     setText(appeal?.final_text || appeal?.ai_draft || "");
@@ -41,95 +40,92 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
   );
   const changed = appeal?.final_text ? editRatio(appeal.ai_draft || "", appeal.final_text) : 0;
 
-  const log = (body) =>
-    base44.entities.ActivityLog.create({
-      denial_id: denial.id,
-      claim_id: denial.claim_id,
-      appeal_id: appeal?.id,
-      entity_type: "appeal",
-      actor: "human",
-      actor_name: user?.email,
-      occurred_at: new Date().toISOString(),
-      ...body,
-    });
-
   const generate = async () => {
     setBusy("generate");
+    setBlocked(null);
     try {
       await runDraft({ data: { denialId: denial.id } });
       await onChanged();
+    } catch (error) {
+      setBlocked(error?.message ?? "The appeal draft could not be created.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const review = async (payload, busyKey) => {
+    setBusy(busyKey);
+    setBlocked(null);
+    try {
+      await runUpdate({ data: { appealId: appeal.id, ...payload } });
+      await onChanged();
+    } catch (error) {
+      setBlocked(error?.message ?? "The appeal could not be updated.");
     } finally {
       setBusy(null);
     }
   };
 
   const approve = async () => {
-    setBusy("approve");
-    try {
-      const final = text.trim();
-      const ratio = editRatio(appeal.ai_draft || "", final);
-      await base44.entities.Appeal.update(appeal.id, {
-        final_text: final,
-        status: "submitted",
-        submitted_at: todayIso(),
-        edit_ratio: ratio,
-        edit_summary: editSummary(appeal.ai_draft || "", final),
-      });
-      await base44.entities.Denial.update(denial.id, { status: "submitted" });
-      await log({
+    const final = text.trim();
+    const ratio = editRatio(appeal.ai_draft || "", final);
+    await review(
+      {
+        patch: {
+          final_text: final,
+          status: "submitted",
+          submitted_at: todayIso(),
+          edit_ratio: ratio,
+          edit_summary: editSummary(appeal.ai_draft || "", final),
+        },
+        denialPatch: { status: "submitted" },
         action: "Appeal approved and submitted",
         detail: `${denial.payer_name} · ${denial.denial_code} · ${money(denial.denied_amount)} · ${ratio}% of draft edited by reviewer`,
-      });
-      await onChanged();
-    } finally {
-      setBusy(null);
-    }
+      },
+      "approve",
+    );
   };
 
   const reject = async () => {
-    setBusy("reject");
-    try {
-      await base44.entities.Appeal.update(appeal.id, {
-        status: "rejected",
-        final_text: "",
-        reviewer_note: "Rejected by reviewer — draft not usable",
-      });
-      await base44.entities.Denial.update(denial.id, { status: "triaged" });
-      await log({ action: "Appeal draft rejected", detail: "Draft discarded; denial returned to triage" });
-      await onChanged();
-    } finally {
-      setBusy(null);
-    }
+    await review(
+      {
+        patch: {
+          status: "rejected",
+          reviewer_note: "Rejected by reviewer — draft not usable",
+        },
+        denialPatch: { status: "triaged" },
+        action: "Appeal draft rejected",
+        detail: "Draft discarded; denial returned to triage",
+      },
+      "reject",
+    );
   };
 
   const recordOutcome = async () => {
-    setBusy("outcome");
-    try {
-      const recovered = outcome === "overturned" ? Number(amount) || denial.denied_amount : 0;
-      const days = daysBetween(denial.denial_date);
-      await base44.entities.Appeal.update(appeal.id, {
-        status: outcome,
-        resolved_date: todayIso(),
-        recovered_amount: recovered,
-      });
-      await base44.entities.Denial.update(denial.id, {
-        status: outcome,
-        resolved_date: todayIso(),
-        days_to_resolve: days,
-        recovered_amount: recovered,
-        hours_saved: 0.75,
-      });
-      await log({
+    const recovered = outcome === "overturned" ? Number(amount) || denial.denied_amount : 0;
+    const days = daysBetween(denial.denial_date);
+    await review(
+      {
+        patch: {
+          status: outcome,
+          resolved_date: todayIso(),
+          recovered_amount: recovered,
+        },
+        denialPatch: {
+          status: outcome,
+          resolved_date: todayIso(),
+          days_to_resolve: days,
+          recovered_amount: recovered,
+          hours_saved: 0.75,
+        },
         action: outcome === "overturned" ? "Payer overturned the denial" : "Payer upheld the denial",
         detail:
           outcome === "overturned"
             ? `${money(recovered)} recovered after ${days} days · outcome logged from payer response`
             : `No recovery after ${days} days; ${money(denial.denied_amount)} queued for write-off review`,
-      });
-      await onChanged();
-    } finally {
-      setBusy(null);
-    }
+      },
+      "outcome",
+    );
   };
 
   return (
@@ -164,6 +160,15 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
           </button>
         )}
       </header>
+
+      {blocked && (
+        <div className="border-b border-red-600/25 bg-red-500/10 px-4 py-2.5">
+          <div className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-red-800">
+            Module 1 guardrail · appeal blocked
+          </div>
+          <p className="mt-1 text-[12px] leading-relaxed text-red-900">{blocked}</p>
+        </div>
+      )}
 
       {/* No draft yet */}
       {!appeal && (

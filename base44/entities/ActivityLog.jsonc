@@ -2,15 +2,6 @@
   "name": "ActivityLog",
   "type": "object",
   "properties": {
-    "claim_id": {
-      "type": "string"
-    },
-    "denial_id": {
-      "type": "string"
-    },
-    "appeal_id": {
-      "type": "string"
-    },
     "entity_type": {
       "type": "string",
       "enum": [
@@ -24,7 +15,34 @@
         "purple",
         "pink",
         "gray"
-      ]
+      ],
+      "description": "Module 1: the table the transition happened on."
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "Module 1: id of the row that changed."
+    },
+    "action": {
+      "type": "string",
+      "description": "Module 1: verb phrase, e.g. 'Denial triaged' or 'BLOCKED_INVALID_APPEAL'."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Module 1: JSONB snapshot of what changed (before/after, amounts, reason)."
+    },
+    "performed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Module 1: server timestamp of the transition."
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "denial_id": {
+      "type": "string"
+    },
+    "appeal_id": {
+      "type": "string"
     },
     "actor": {
       "type": "string",
@@ -43,10 +61,6 @@
       "type": "string",
       "description": "Model name, user email, or 'system'"
     },
-    "action": {
-      "type": "string",
-      "description": "Short verb phrase, e.g. 'Denial classified'"
-    },
     "detail": {
       "type": "string",
       "description": "What changed, including amounts and before/after"
@@ -57,7 +71,11 @@
     }
   },
   "required": [
-    "action"
+    "entity_type",
+    "entity_id",
+    "action",
+    "payload",
+    "performed_at"
   ],
   "rls": {
     "read": {
@@ -89,14 +107,8 @@
       ]
     },
     "update": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "created_by_id": "append-only-log"
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

@@ -4,7 +4,35 @@
   "properties": {
     "claim_id": {
       "type": "string",
-      "description": "Claim record id this denial belongs to"
+      "description": "Module 1: parent Claim record id (FK, ON DELETE RESTRICT)."
+    },
+    "carc_code": {
+      "type": "string",
+      "description": "Module 1: Claim Adjustment Reason Code, e.g. CO-16. Mirrors denial_code."
+    },
+    "at_risk_amount": {
+      "type": "number",
+      "description": "Module 1: dollars in dispute. >= 0.00 and <= the parent claim total_charged."
+    },
+    "win_probability": {
+      "type": "number",
+      "description": "Module 1: model overturn likelihood as a percentage, 0.00 <= x <= 100.00."
+    },
+    "denial_status": {
+      "type": "string",
+      "enum": [
+        "AWAITING_TRIAGE",
+        "IN_APPEAL",
+        "RESOLVED",
+        "UNAPPEALABLE"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "description": "Module 1: canonical denial lifecycle status."
     },
     "claim_number": {
       "type": "string"
@@ -81,7 +109,8 @@
         "green",
         "red",
         "gray"
-      ]
+      ],
+      "description": "Operational queue stage shown in the console."
     },
     "ai_category": {
       "type": "string",
@@ -157,10 +186,11 @@
     }
   },
   "required": [
-    "claim_number",
-    "payer_name",
-    "denial_code",
-    "denied_amount"
+    "claim_id",
+    "carc_code",
+    "at_risk_amount",
+    "win_probability",
+    "denial_status"
   ],
   "rls": {
     "read": {

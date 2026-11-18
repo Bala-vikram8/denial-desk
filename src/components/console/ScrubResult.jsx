@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { scrubClaim } from "@/lib/server-fns";
 import { money, dateLong } from "@/lib/format";
 import { todayIso } from "@/lib/sdk";
+import { claimStatusFor } from "@/lib/module1";
 import StatusPill from "@/components/console/StatusPill";
 import { Button } from "@/components/ui/button";
 import { ScanLine, Loader2, Check, Wrench, ShieldAlert, Send } from "lucide-react";
@@ -20,9 +21,12 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const log = (body) =>
     base44.entities.ActivityLog.create({
       claim_id: claim.id,
+      entity_id: claim.id,
       entity_type: "claim",
       actor: "human",
       actor_name: user?.email,
+      performed_at: new Date().toISOString(),
+      payload: {},
       occurred_at: new Date().toISOString(),
       ...body,
     });
@@ -40,7 +44,10 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const accept = async () => {
     setBusy("accept");
     try {
-      await base44.entities.Claim.update(claim.id, { status: "ready" });
+      await base44.entities.Claim.update(claim.id, {
+        status: "ready",
+        claim_status: claimStatusFor("ready"),
+      });
       await log({
         action: "Scrub fixes accepted",
         detail: `${(claim.scrub_fixes || []).length} correction(s) applied · claim marked ready to submit`,
@@ -54,7 +61,11 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const submit = async () => {
     setBusy("submit");
     try {
-      await base44.entities.Claim.update(claim.id, { status: "submitted", submitted_date: todayIso() });
+      await base44.entities.Claim.update(claim.id, {
+        status: "submitted",
+        claim_status: claimStatusFor("submitted"),
+        submitted_date: todayIso(),
+      });
       await log({
         action: "Claim submitted",
         detail: `Sent to ${claim.payer_name} via ${payer?.portal ?? "payer portal"} · ${money(claim.billed_amount)}`,
