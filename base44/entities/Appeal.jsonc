@@ -32,6 +32,22 @@
       ],
       "description": "Module 1: canonical appeal lifecycle status."
     },
+    "grounding_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_EXACT_MATCH",
+        "FAILED_UNGROUNDED_ASSERTION"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "description": "Module 3: deterministic substring and policy verification of the draft."
+    },
+    "grounding": {
+      "type": "object",
+      "description": "Module 3: per-check results with character indices for the quote, CARC code and timely filing citation."
+    },
     "claim_id": {
       "type": "string"
     },

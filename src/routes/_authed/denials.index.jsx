@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sparkles, Loader2 } from "lucide-react";
 import PageHeader from "@/components/console/PageHeader";
 import DenialQueueTable from "@/components/console/DenialQueueTable";
+import IngestRemittancePanel from "@/components/console/IngestRemittancePanel";
 import { base44 } from "@/api/base44Client";
 import { asArray } from "@/lib/sdk";
 import { money } from "@/lib/format";
@@ -96,20 +97,23 @@ export default function DenialsPage() {
         title="Queue, sorted by expected value"
         description="Dollars at risk × modeled win probability. Free-text payer reasons are classified before the specialist decides what to work."
         actions={
-          untriaged.length > 0 ? (
-            <button
-              onClick={handleBulk}
-              disabled={bulkRunning}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-            >
-              {bulkRunning ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" />
-              )}
-              Triage {untriaged.length} untriaged
-            </button>
-          ) : null
+          <div className="flex items-center gap-2">
+            <IngestRemittancePanel onIngested={load} />
+            {untriaged.length > 0 && (
+              <button
+                onClick={handleBulk}
+                disabled={bulkRunning}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              >
+                {bulkRunning ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                Triage {untriaged.length} untriaged
+              </button>
+            )}
+          </div>
         }
       />
 
@@ -176,8 +180,9 @@ export default function DenialsPage() {
       )}
 
       <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-        Expected value is denied amount × AI win probability, so a $4,280 claim at 78% outranks a $12,600 claim
-        at 22%. Appeal deadlines within 14 days are flagged in red.
+        Expected value is at-risk amount × calibrated win probability, so a $4,280 claim at 78% outranks a
+        $12,600 claim at 22%. Hover any win figure for the Module 2B breakdown — base rate plus evidence and
+        prior-auth modifiers. Appeal deadlines within 14 days are flagged in red.
       </p>
     </div>
   );

@@ -4,6 +4,8 @@ import PageHeader from "@/components/console/PageHeader";
 import StatusPill from "@/components/console/StatusPill";
 import TriagePanel from "@/components/console/TriagePanel";
 import AppealPanel from "@/components/console/AppealPanel";
+import CorrectAndResubmit from "@/components/console/CorrectAndResubmit";
+import NotAppealableNotice from "@/components/console/NotAppealableNotice";
 import ClaimContextCard from "@/components/console/ClaimContextCard";
 import ActivityTimeline from "@/components/console/ActivityTimeline";
 import { useDenialDetail } from "@/hooks/useDenialDetail";
@@ -15,7 +17,7 @@ export const Route = createFileRoute("/_authed/denials/$denialId")({
 
 function DenialDetailPage() {
   const { denialId } = Route.useParams();
-  const { loading, denial, claim, appeals, logs, reload, error } = useDenialDetail(denialId);
+  const { loading, denial, claim, payer, appeals, logs, reload, error } = useDenialDetail(denialId);
 
   if (loading) {
     return <div className="h-[420px] animate-pulse rounded-lg border border-border bg-card" />;
@@ -82,7 +84,13 @@ function DenialDetailPage() {
           </section>
 
           <TriagePanel denial={denial} onChanged={reload} />
-          <AppealPanel denial={denial} appeal={appeal} onChanged={reload} />
+          {denial.routing_class === "ADMINISTRATIVE_CODING_ERROR" ? (
+            <CorrectAndResubmit denial={denial} claim={claim} onChanged={reload} />
+          ) : denial.routing_class === "CONTRACTUAL_WRITE_OFF" ? (
+            <NotAppealableNotice denial={denial} />
+          ) : (
+            <AppealPanel denial={denial} appeal={appeal} payer={payer} onChanged={reload} />
+          )}
           <ClaimContextCard claim={claim} denial={denial} />
         </div>
 

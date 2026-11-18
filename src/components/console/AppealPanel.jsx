@@ -6,6 +6,8 @@ import { money, dateLong, pct } from "@/lib/format";
 import { todayIso, daysBetween } from "@/lib/sdk";
 import DiffView from "@/components/console/DiffView";
 import StatusPill from "@/components/console/StatusPill";
+import GroundingPanel from "@/components/console/GroundingPanel";
+import { verifyAppealGrounding } from "@/lib/module3";
 import { Button } from "@/components/ui/button";
 import {
   Sparkles,
@@ -19,7 +21,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-export default function AppealPanel({ denial, appeal, onChanged }) {
+export default function AppealPanel({ denial, appeal, payer, onChanged }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(null);
   const [showDiff, setShowDiff] = useState(false);
@@ -39,6 +41,22 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
     [appeal?.ai_draft, appeal?.final_text],
   );
   const changed = appeal?.final_text ? editRatio(appeal.ai_draft || "", appeal.final_text) : 0;
+
+  // Module 3: the verifier runs on the text as it stands, so an edit that drops
+  // the verbatim quote turns the badge red before anyone can approve it.
+  const grounding = useMemo(
+    () =>
+      appeal
+        ? verifyAppealGrounding({
+            draftText: text,
+            clinicalEvidenceQuote: appeal.clinical_evidence_quote,
+            payerContractTerms: payer?.contract_terms ?? { timely_filing_days: payer?.timely_filing_days },
+            carcCode: denial.carc_code ?? denial.denial_code,
+          })
+        : null,
+    [appeal, text, payer, denial],
+  );
+  const approvalBlocked = grounding?.status === "FAILED_UNGROUNDED_ASSERTION";
 
   const generate = async () => {
     setBusy("generate");
@@ -164,7 +182,7 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
       {blocked && (
         <div className="border-b border-red-600/25 bg-red-500/10 px-4 py-2.5">
           <div className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-red-800">
-            Module 1 guardrail · appeal blocked
+            Guardrail · appeal blocked
           </div>
           <p className="mt-1 text-[12px] leading-relaxed text-red-900">{blocked}</p>
         </div>
@@ -216,6 +234,13 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
               ))}
             </div>
           )}
+          <div className="mb-3">
+            <GroundingPanel
+              grounding={grounding}
+              text={text}
+              requiredQuote={appeal.clinical_evidence_quote}
+            />
+          </div>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -225,7 +250,7 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button
               onClick={approve}
-              disabled={busy === "approve" || !text.trim()}
+              disabled={busy === "approve" || !text.trim() || approvalBlocked}
               size="sm"
               className="h-8 rounded-md px-3 text-[12px]"
             >
@@ -245,8 +270,9 @@ export default function AppealPanel({ denial, appeal, onChanged }) {
             >
               <X className="mr-1.5 h-3.5 w-3.5" /> Reject draft
             </Button>
-            <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
-              {text.trim().split(/\s+/).filter(Boolean).length} words · human approval required
+            <span className="ml-auto flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+              {text.trim().split(/\s+/).filter(Boolean).length} words ·{" "}
+              {approvalBlocked ? "grounding failed — approval blocked" : "human approval required"}
             </span>
           </div>
         </div>

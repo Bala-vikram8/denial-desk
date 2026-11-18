@@ -16,7 +16,7 @@
     },
     "win_probability": {
       "type": "number",
-      "description": "Module 1: model overturn likelihood as a percentage, 0.00 <= x <= 100.00."
+      "description": "Module 2B: calibrated win probability, 0.00-100.00. Never a model guess."
     },
     "denial_status": {
       "type": "string",
@@ -33,6 +33,34 @@
         "red"
       ],
       "description": "Module 1: canonical denial lifecycle status."
+    },
+    "routing_class": {
+      "type": "string",
+      "enum": [
+        "CONTRACTUAL_WRITE_OFF",
+        "ADMINISTRATIVE_CODING_ERROR",
+        "CLINICAL_NECESSITY_DENIAL",
+        "MANUAL_REVIEW"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "gray"
+      ],
+      "description": "Module 2A: deterministic route decided from the CAS group/CARC pair before any model call."
+    },
+    "routing_detail": {
+      "type": "string",
+      "description": "Module 2A: the deterministic next step for this route."
+    },
+    "calibration": {
+      "type": "object",
+      "description": "Module 2B: base rate, modifiers, filing window and final calibrated probability with the expected value."
+    },
+    "x12_segment": {
+      "type": "string",
+      "description": "Module 2A: the raw CLP segment this denial was parsed from."
     },
     "claim_number": {
       "type": "string"
@@ -58,7 +86,8 @@
         "PR-27",
         "CO-29",
         "CO-50",
-        "CO-11"
+        "CO-11",
+        "CO-45"
       ],
       "enumColors": [
         "gray",
@@ -66,6 +95,7 @@
         "blue",
         "purple",
         "pink",
+        "red",
         "red"
       ]
     },
@@ -122,7 +152,8 @@
         "Duplicate claim",
         "Medical necessity",
         "Bundling / NCCI edit",
-        "Documentation insufficient"
+        "Documentation insufficient",
+        "Contractual adjustment"
       ],
       "enumColors": [
         "blue",
@@ -132,7 +163,8 @@
         "pink",
         "red",
         "teal",
-        "purple"
+        "purple",
+        "gray"
       ]
     },
     "ai_difficulty": {

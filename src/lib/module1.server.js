@@ -5,6 +5,7 @@ import {
   isUnappealableCarc,
   requiresClinicalEvidence,
 } from "@/lib/module1";
+import { verifyAppealGrounding } from "@/lib/module3";
 
 export class Module1Violation extends Error {
   constructor(message, context = {}) {
@@ -123,6 +124,34 @@ export async function validateAppealSubmission(base44, denialId, payload = {}, o
       `${carc} is a clinical necessity denial. The appeal needs a verbatim clinical_evidence_quote before it can be filed.`,
       { carc_code: carc, payer: payer?.name ?? denial.payer_name },
     );
+  }
+
+  // d) Module 3: a letter being signed must pass the grounding verifier.
+  const draftText = String(payload.draft_text ?? "").trim();
+  if (draftText) {
+    const grounding = verifyAppealGrounding({
+      draftText,
+      clinicalEvidenceQuote: quote,
+      payerContractTerms: payer?.contract_terms ?? { timely_filing_days: payer?.timely_filing_days },
+      carcCode: carc,
+    });
+    if (grounding.status === "FAILED_UNGROUNDED_ASSERTION") {
+      await logTransition(base44, {
+        entityType: "appeal",
+        entityId: denialId,
+        denialId,
+        claimId: denial?.claim_id,
+        action: "FAILED_GROUNDING_VERIFICATION",
+        actor: "system",
+        actorName,
+        detail: grounding.failures.join(" "),
+        payload: { grounding, stage: "approval" },
+      });
+      throw new Module1Violation(
+        `Module 3 grounding verification failed: ${grounding.failures[0]}`,
+        { rule: "GROUNDING_FAILED", denialId, grounding },
+      );
+    }
   }
 
   return { denial, claim, payer };

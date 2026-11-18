@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Sparkles, ArrowRight, Loader2 } from "lucide-react";
 import StatusPill from "@/components/console/StatusPill";
+import CalibrationBreakdown from "@/components/console/CalibrationBreakdown";
+import { ROUTING_LABEL } from "@/lib/module2";
 import { money, pct, dateShort, daysUntil } from "@/lib/format";
 
 export default function DenialQueueTable({ denials = [], triagingId, onTriage }) {
@@ -41,7 +43,14 @@ export default function DenialQueueTable({ denials = [], triagingId, onTriage })
                   <td className="px-3 py-2.5 font-mono text-[10.5px] text-muted-foreground">{d.claim_number}</td>
                   <td className="px-3 py-2.5">
                     {d.ai_category ? (
-                      <span className="text-[12px] text-foreground">{d.ai_category}</span>
+                      <div className="space-y-1">
+                        <span className="block text-[12px] text-foreground">{d.ai_category}</span>
+                        {d.routing_class && (
+                          <span className="inline-block rounded border border-border bg-muted px-1.5 py-[1px] font-mono text-[8px] uppercase tracking-[0.06em] text-muted-foreground">
+                            {ROUTING_LABEL[d.routing_class] ?? d.routing_class}
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-amber-700">
                         not triaged
@@ -52,7 +61,14 @@ export default function DenialQueueTable({ denials = [], triagingId, onTriage })
                     {money(d.denied_amount)}
                   </td>
                   <td className="px-3 py-2.5 text-right nums text-[12.5px] text-muted-foreground">
-                    {d.ai_win_probability ? pct(d.ai_win_probability) : "—"}
+                    {d.ai_category ? (
+                      <CalibrationBreakdown
+                        calibration={d.calibration}
+                        value={pct(d.ai_win_probability)}
+                      />
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className="px-3 py-2.5 text-right nums text-[12.5px] font-semibold text-foreground">
                     {d.ai_expected_value ? money(d.ai_expected_value) : "—"}
