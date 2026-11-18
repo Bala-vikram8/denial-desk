@@ -6,6 +6,7 @@ import MarketValidation from "@/components/landing/MarketValidation";
 import HowItWorks from "@/components/landing/HowItWorks";
 import WhoItsFor from "@/components/landing/WhoItsFor";
 import Architecture from "@/components/landing/Architecture";
+import AgentConnect from "@/components/landing/AgentConnect";
 import SourcesFooter from "@/components/landing/SourcesFooter";
 
 export const Route = createFileRoute("/")({
@@ -39,6 +40,7 @@ function LandingPage() {
         <HowItWorks />
         <WhoItsFor />
         <Architecture />
+        <AgentConnect />
       </main>
       <SourcesFooter />
     </div>
