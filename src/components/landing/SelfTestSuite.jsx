@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Play, Loader2, Check, X, ShieldAlert } from "lucide-react";
 import { runGuardrailSelfTest } from "@/lib/server-fns";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function SelfTestSuite() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const runTest = useServerFn(runGuardrailSelfTest);
+  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
 
   const run = async () => {
     setBusy(true);
@@ -37,19 +39,31 @@ export default function SelfTestSuite() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={run}
-          disabled={busy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          {busy ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
-          ) : (
+        {isAuthenticated ? (
+          <button
+            type="button"
+            onClick={run}
+            disabled={busy}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {busy ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Play className="h-3 w-3" />
+            )}
+            Run deterministic guardrail self test (5 assertions)
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={navigateToLogin}
+            disabled={isLoadingAuth}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.1em] text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+          >
             <Play className="h-3 w-3" />
-          )}
-          Run deterministic guardrail self test (5 assertions)
-        </button>
+            Sign in to run the self test
+          </button>
+        )}
       </div>
 
       {error && (

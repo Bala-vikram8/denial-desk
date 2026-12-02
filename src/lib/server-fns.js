@@ -873,6 +873,8 @@ export const submitCorrectedClaim = createServerFn({ method: "POST" })
  * It creates its own fixture claim and removes it in the same request;
  * only the immutable audit rows it writes can outlive the run.
  * ------------------------------------------------------------------ */
-export const runGuardrailSelfTest = createServerFn({ method: "POST" }).handler(async ({ context }) =>
-  runSelfTest(context.getBase44().asServiceRole, "architecture self test"),
-);
+export const runGuardrailSelfTest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) =>
+    runSelfTest(context.getBase44().asServiceRole, context.user?.email ?? "architecture self test"),
+  );
