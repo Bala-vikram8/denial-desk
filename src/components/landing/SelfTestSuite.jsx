@@ -9,7 +9,8 @@ export default function SelfTestSuite() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const runTest = useServerFn(runGuardrailSelfTest);
-  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+  const { user, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const run = async () => {
     setBusy(true);
@@ -39,7 +40,11 @@ export default function SelfTestSuite() {
             </p>
           </div>
         </div>
-        {isAuthenticated ? (
+        {isAuthenticated && !isAdmin ? (
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted-foreground">
+            Admins only
+          </span>
+        ) : isAuthenticated ? (
           <button
             type="button"
             onClick={run}

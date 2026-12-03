@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import {
@@ -875,6 +876,11 @@ export const submitCorrectedClaim = createServerFn({ method: "POST" })
  * ------------------------------------------------------------------ */
 export const runGuardrailSelfTest = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .handler(async ({ context }) =>
-    runSelfTest(context.getBase44().asServiceRole, context.user?.email ?? "architecture self test"),
-  );
+  .handler(async ({ context }) => {
+    // Service-role writes to the append-only audit trail: admins only, like the ops routes.
+    if (context.user?.role !== "admin") {
+      setResponseStatus(403);
+      throw Object.assign(new Error("Admin only."), { status: 403, code: "FORBIDDEN" });
+    }
+    return runSelfTest(context.getBase44().asServiceRole, context.user.email);
+  });
