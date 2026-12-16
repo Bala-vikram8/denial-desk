@@ -1,6 +1,5 @@
 # Preserve the exact document bytes for hash matching and replay detection.
 *.pdf binary
-*.mp4 binary
 *.png binary
 *.jpg binary
 

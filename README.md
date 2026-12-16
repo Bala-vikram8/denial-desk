@@ -4,7 +4,7 @@
 
 Independent portfolio demonstration. No partnership, customer rollout, PHI, live Pulse run, or real insurance submission. The local workflow uses saved Tesseract output. A server-side Pulse V2 adapter is implemented and tested with simulated responses. Live usage is disabled.
 
-[Watch the 90-second walkthrough](docs/DenialDesk-walkthrough.mp4) · [Read the case study (PDF)](docs/DenialDesk-case-study.pdf) · [Review the evaluation](docs/evaluation.md)
+[Read the case study (PDF)](docs/DenialDesk-case-study.pdf) · [Review the evaluation](docs/evaluation.md)
 
 ![Document review with a highlighted denied amount](docs/screens/review.png)
 
