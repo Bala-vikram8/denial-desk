@@ -1,4 +1,4 @@
-// Module 1 — the PostgreSQL DDL and plpgsql trigger that back the guardrail.
+// Module 1 — the PostgreSQL DDL and plpgsql trigger for reference only.
 export const MODULE1_DDL = `CREATE TABLE payers (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,

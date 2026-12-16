@@ -1,7 +1,7 @@
 // Module 2 — deterministic routing and calibrated triage math.
 // Isomorphic and pure: the queue, the intake preview and the server functions
 // all run this same arithmetic, so a reviewer can reproduce every number.
-import { normalizeCarc, roundMoney, roundPercent } from "@/lib/module1";
+import { normalizeCarc, roundMoney, roundPercent } from "./module1.js";
 
 export const ROUTING_CLASSES = [
   "CONTRACTUAL_WRITE_OFF",

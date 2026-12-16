@@ -3,138 +3,175 @@
 // Same payload in, same claims out, every time.
 
 const CARC_DESCRIPTION = {
-  "16": "Claim/service lacks information or has submission/billing error(s), including a missing prior authorization pointer.",
-  "27": "Expenses incurred after coverage terminated — the member was not eligible on the date of service.",
-  "29": "The time limit for filing has expired.",
-  "45": "Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement.",
-  "50": "Non-covered: the payer deems the service not a medical necessity.",
-  "97": "The benefit for this service is included in the payment/allowance for another service already adjudicated (NCCI bundling edit).",
-  "11": "The diagnosis is inconsistent with the procedure performed.",
-  "23": "Payment adjusted because the payer deems the information submitted does not support this many services.",
+  16: "Claim/service lacks information or has submission/billing error(s), including a missing prior authorization pointer.",
+  27: "Expenses incurred after coverage terminated — the member was not eligible on the date of service.",
+  29: "The time limit for filing has expired.",
+  45: "Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement.",
+  50: "Non-covered: the payer deems the service not a medical necessity.",
+  97: "The benefit for this service is included in the payment/allowance for another service already adjudicated (NCCI bundling edit).",
+  11: "The diagnosis is inconsistent with the procedure performed.",
+  23: "Payment adjusted because the payer deems the information submitted does not support this many services.",
 };
 
 const ADJUSTMENT_GROUPS = ["CO", "PR", "OA", "PI", "CR"];
 
-const num = (value) => {
-  const n = Number(String(value ?? "").replace(/,/g, ""));
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
-};
+function ensure(ok, reason) {
+  if (!ok) throw new Error("Unsupported or malformed 835: " + reason);
+}
 
-const isoDate = (ccyymmdd) => {
-  const digits = String(ccyymmdd ?? "").replace(/\D/g, "");
-  if (digits.length !== 8) return "";
-  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
-};
+function num(value) {
+  ensure(/^\d{1,11}(\.\d{1,2})?$/.test(value ?? ""), "amount");
+  return Number(value);
+}
 
-const personName = (parts) =>
-  [parts[4], parts[3]]
-    .map((v) => String(v ?? "").trim())
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+function isoDate(raw) {
+  ensure(/^\d{8}$/.test(raw ?? ""), "date");
+  const date = raw.slice(0, 4) + "-" + raw.slice(4, 6) + "-" + raw.slice(6);
+  ensure(Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date), "calendar date");
+  return date;
+}
 
+// Single transaction, claim-level adjustments only. Unsupported loops fail closed.
 export function parseX12Remittance(rawEdiText) {
-  const raw = String(rawEdiText ?? "").replace(/\r/g, "").trim();
-  if (!raw) throw new Error("The remittance payload is empty.");
-
-  const elementSeparator = raw.startsWith("ISA") ? raw[3] : "*";
+  const raw = String(rawEdiText ?? "")
+    .replace(/\r/g, "")
+    .trim();
+  ensure(raw.startsWith("ISA") && raw.length <= 20000, "ISA or size");
+  const elementSeparator = raw[3];
   const segmentTerminator = raw.includes("~") ? "~" : "\n";
   const segments = raw
     .split(segmentTerminator)
-    .map((s) => s.replace(/\n/g, "").trim())
+    .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => s.split(elementSeparator));
-
-  if (!segments.some((s) => s[0] === "ST" && s[1] === "835")) {
-    throw new Error("This payload is not an X12 835 remittance — no ST*835 transaction set was found.");
-  }
-
+  const [isa, gs, st] = segments;
+  const [se, ge, iea] = segments.slice(-3);
+  ensure(
+    segments.length >= 9 &&
+      isa.length === 17 &&
+      isa[13] &&
+      gs[0] === "GS" &&
+      gs[1] === "HP" &&
+      gs[6] &&
+      st[0] === "ST" &&
+      st[1] === "835" &&
+      st[2] &&
+      se[0] === "SE" &&
+      se[1] === String(segments.length - 4) &&
+      se[2] === st[2] &&
+      ge[0] === "GE" &&
+      ge[1] === "1" &&
+      ge[2] === gs[6] &&
+      iea[0] === "IEA" &&
+      iea[1] === "1" &&
+      iea[2] === isa[13],
+    "transaction envelope or counts",
+  );
   const claims = [];
-  let current = null;
-  let payerName = "";
-  let payerId = "";
-  let patientName = "";
-  let receivedDate = "";
-
-  for (const parts of segments) {
-    const tag = parts[0];
-
-    if (tag === "N1" && parts[1] === "PR") {
-      payerName = String(parts[2] ?? "").trim();
-      continue;
-    }
-    if (tag === "N1" && parts[1] === "PE") continue;
-
-    if (tag === "NM1" && parts[1] === "PR") {
-      payerName = payerName || String(parts[3] ?? "").trim();
-      continue;
-    }
-    if (tag === "NM1" && parts[1] === "QC") {
-      patientName = personName(parts);
-      if (current) current.patientName = current.patientName || patientName;
-      continue;
-    }
-
-    if (tag === "DTM") {
-      const qualifier = String(parts[1] ?? "");
-      const value = isoDate(parts[2]);
-      if (qualifier === "050") receivedDate = value || receivedDate;
-      if (current && qualifier === "232" && !current.serviceDate) current.serviceDate = value;
-      if (current && qualifier === "050" && !current.receivedDate) current.receivedDate = value;
-      continue;
-    }
-
-    if (tag === "CLP") {
-      current = {
-        claimId: String(parts[1] ?? "").trim(),
-        statusCode: String(parts[2] ?? "").trim(),
-        chargedAmount: num(parts[3]),
-        paidAmount: num(parts[4]),
-        patientResponsibility: num(parts[5]),
-        payerName: payerName,
-        payerId,
-        patientName,
-        serviceDate: "",
-        receivedDate: "",
-        adjustments: [],
-        clpSegment: parts.join(elementSeparator),
-      };
-      claims.push(current);
-      continue;
-    }
-
-    if (tag === "CAS" && current) {
-      let i = 1;
-      while (i + 2 <= parts.length - 1) {
-        const groupCode = String(parts[i] ?? "").trim().toUpperCase();
-        if (!ADJUSTMENT_GROUPS.includes(groupCode)) break;
-        const reasonCode = String(parts[i + 1] ?? "").trim();
-        const amount = num(parts[i + 2]);
-        current.adjustments.push({
-          groupCode,
-          reasonCode,
-          carc: `${groupCode}-${reasonCode}`,
-          amount,
-          description: CARC_DESCRIPTION[reasonCode] ?? "Payer adjustment reported on this remittance.",
-        });
-        const nextQuantity = String(parts[i + 3] ?? "").trim();
-        const afterQuantity = String(parts[i + 4] ?? "").trim().toUpperCase();
-        i += nextQuantity && !ADJUSTMENT_GROUPS.includes(afterQuantity) ? 4 : 3;
+  let current, payerName, trace, payment;
+  for (const parts of segments.slice(3, -3)) {
+    const [tag, code, value] = parts;
+    switch (tag) {
+      case "BPR":
+        ensure(payment === undefined && !current, "payment");
+        payment = num(value);
+        break;
+      case "TRN":
+        ensure(!trace && value?.trim() && !current, "trace");
+        trace = value.trim();
+        break;
+      case "N1":
+        if (code === "PR") {
+          ensure(!payerName && !current && value?.trim(), "payer");
+          payerName = value.trim();
+        } else ensure(code === "PE", "party");
+        break;
+      case "LX":
+        current = null;
+        break;
+      case "CLP":
+        ensure(
+          payerName && trace && code?.trim() && ["1", "2", "3", "4", "19", "20", "21"].includes(value),
+          "claim or reversal",
+        );
+        current = {
+          claimId: code.trim(),
+          statusCode: value,
+          chargedAmount: num(parts[3]),
+          paidAmount: num(parts[4]),
+          patientResponsibility: parts[5] ? num(parts[5]) : 0,
+          payerName,
+          payerId: "",
+          trace,
+          patientName: "",
+          serviceDate: "",
+          receivedDate: "",
+          adjustments: [],
+          clpSegment: parts.join(elementSeparator),
+        };
+        ensure(!claims.some((c) => c.claimId === current.claimId), "repeated claim in transaction");
+        claims.push(current);
+        break;
+      case "CAS":
+        ensure(current && ADJUSTMENT_GROUPS.includes(code) && parts.length >= 4 && parts.length <= 20, "CAS");
+        for (let i = 2; i < parts.length; i += 3) {
+          const reasonCode = parts[i];
+          ensure(
+            /^[A-Z0-9]{1,5}$/.test(reasonCode) && (!parts[i + 2] || /^\d+(\.\d+)?$/.test(parts[i + 2])),
+            "CAS tuple",
+          );
+          current.adjustments.push({
+            groupCode: code,
+            reasonCode,
+            carc: code + "-" + reasonCode,
+            amount: num(parts[i + 1]),
+            description: CARC_DESCRIPTION[reasonCode] ?? "Payer adjustment",
+          });
+        }
+        break;
+      case "DTM": {
+        const date = isoDate(value);
+        if (code === "050" || code === "232") {
+          const key = code === "050" ? "receivedDate" : "serviceDate";
+          ensure(current && !current[key], "ambiguous date");
+          current[key] = date;
+        }
+        break;
       }
+      case "NM1":
+        if (code === "QC") {
+          ensure(current && !current.patientName, "patient loop");
+          current.patientName = [parts[4], parts[3]].filter(Boolean).join(" ");
+        }
+        break;
+      case "N3":
+      case "N4":
+      case "REF":
+      case "PER":
+      case "MIA":
+      case "MOA":
+      case "LQ":
+        break;
+      default:
+        ensure(false, "segment outside supported claim-level profile");
     }
   }
-
-  if (!claims.length) throw new Error("The payload contains no CLP claim payment segments.");
-
+  ensure(claims.length && payment !== undefined, "missing claim or payment");
+  const cents = (n) => Math.round(n * 100);
+  ensure(cents(payment) === claims.reduce((sum, c) => sum + cents(c.paidAmount), 0), "unbalanced payment");
+  for (const c of claims) {
+    ensure(
+      cents(c.chargedAmount) ===
+        cents(c.paidAmount) + c.adjustments.reduce((sum, a) => sum + cents(a.amount), 0),
+      "unbalanced claim",
+    );
+  }
   const shaped = claims.map((c) => {
     const contractual = c.adjustments
       .filter((a) => a.groupCode === "CO")
       .reduce((sum, a) => sum + a.amount, 0);
     return {
       ...c,
-      payerName: c.payerName || payerName,
-      patientName: c.patientName || patientName,
-      receivedDate: c.receivedDate || receivedDate,
       contractualAdjustment: Math.round(contractual * 100) / 100,
       allowedAmount: Math.round((c.chargedAmount - contractual) * 100) / 100,
       carcCodes: Array.from(new Set(c.adjustments.map((a) => a.carc))),
@@ -148,8 +185,7 @@ export function parseX12Remittance(rawEdiText) {
     claims: shaped,
     totalCharged: Math.round(shaped.reduce((s, c) => s + c.chargedAmount, 0) * 100) / 100,
     totalPaid: Math.round(shaped.reduce((s, c) => s + c.paidAmount, 0) * 100) / 100,
-    totalAdjusted: Math.round(
-      shaped.reduce((s, c) => s + c.adjustments.reduce((t, a) => t + a.amount, 0), 0) * 100,
-    ) / 100,
+    totalAdjusted:
+      Math.round(shaped.reduce((s, c) => s + c.adjustments.reduce((t, a) => t + a.amount, 0), 0) * 100) / 100,
   };
 }

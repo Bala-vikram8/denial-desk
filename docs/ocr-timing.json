@@ -1,0 +1,130 @@
+{
+  "summary": {
+    "development": {
+      "n": 11,
+      "p50": 1218,
+      "p95": 1604
+    },
+    "evaluation": {
+      "n": 8,
+      "p50": 1209,
+      "p95": 1527
+    }
+  },
+  "results": [
+    {
+      "id": "DD-001",
+      "ms": 1468,
+      "state": "ready",
+      "split": "development"
+    },
+    {
+      "id": "DD-002",
+      "ms": 1502,
+      "state": "ready",
+      "split": "development"
+    },
+    {
+      "id": "DD-003",
+      "ms": 1247,
+      "state": "ready",
+      "split": "development"
+    },
+    {
+      "id": "DD-004",
+      "ms": 1185,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-005",
+      "ms": 1604,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-006",
+      "ms": 1218,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-007",
+      "ms": 1186,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-008",
+      "ms": 1592,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-009",
+      "ms": 1186,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-010",
+      "ms": 1143,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-012",
+      "ms": 1139,
+      "state": "review",
+      "split": "development"
+    },
+    {
+      "id": "DD-013",
+      "ms": 1119,
+      "state": "ready",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-014",
+      "ms": 1424,
+      "state": "ready",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-015",
+      "ms": 1276,
+      "state": "ready",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-016",
+      "ms": 1251,
+      "state": "review",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-017",
+      "ms": 1527,
+      "state": "review",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-018",
+      "ms": 1178,
+      "state": "review",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-019",
+      "ms": 1209,
+      "state": "review",
+      "split": "evaluation"
+    },
+    {
+      "id": "DD-020",
+      "ms": 1079,
+      "state": "review",
+      "split": "evaluation"
+    }
+  ]
+}

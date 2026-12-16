@@ -116,6 +116,15 @@
     },
     "recovered_amount": {
       "type": "number"
+    },
+    "approved_by": {
+      "type": "string"
+    },
+    "approval_hash": {
+      "type": "string"
+    },
+    "approved_at": {
+      "type": "string"
     }
   },
   "required": [
@@ -141,7 +150,7 @@
       ]
     },
     "create": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -155,7 +164,7 @@
       ]
     },
     "update": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -168,10 +177,6 @@
         }
       ]
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

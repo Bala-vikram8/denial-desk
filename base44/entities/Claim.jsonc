@@ -175,6 +175,24 @@
     },
     "notes": {
       "type": "string"
+    },
+    "workflow_busy": {
+      "type": "boolean"
+    },
+    "workflow_operation": {
+      "type": "string"
+    },
+    "reviewer_id": {
+      "type": "string"
+    },
+    "clinical_evidence_quote": {
+      "type": "string"
+    },
+    "synthetic_dataset": {
+      "type": "string"
+    },
+    "expected_denied_amount": {
+      "type": "number"
     }
   },
   "required": [
@@ -204,7 +222,7 @@
       ]
     },
     "create": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -218,7 +236,7 @@
       ]
     },
     "update": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -231,10 +249,6 @@
         }
       ]
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

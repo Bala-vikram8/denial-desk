@@ -2,7 +2,7 @@ import { FileCode2 } from "lucide-react";
 import SpecDisclosure from "@/components/landing/SpecDisclosure";
 
 const RULES = [
-  "parseX12Remittance() walks CLP, CAS, NM1 and DTM segments. The element and segment separators are read from the ISA envelope, never assumed.",
+  "parseX12Remittance() walks CLP, CAS, NM1 and DTM segments. The parser supports one claim-level 835 transaction with tilde or newline segment separators.",
   "Routing is settled from the CAS group/CARC pair before any model call: CO-45 writes off, CO-16 and CO-97 correct & resubmit, CO-50 drafts a clinical appeal. The category follows the CARC itself, not the route: PR-27 is eligibility, CO-29 timely filing, CO-16/CO-97 coding, even in manual review.",
   "Win probability = observed overturn rate for (payer, carc_code) once that bucket holds at least 3 resolved outcomes, otherwise the empirical CARC baseline (PR-27 25.00%, CO-29 15.00%) or a 50.00% global prior, plus 15.00% verified evidence and 10.00% prior auth, capped at 95.00% and forced to 0.00% once the timely filing window has closed.",
   "expected_value = round(at_risk_amount × win_probability / 100.00, 2). No component of the score comes from a language model.",

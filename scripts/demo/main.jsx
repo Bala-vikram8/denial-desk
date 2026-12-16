@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import "../../src/index.css";
+import DocumentReview from "../../src/components/documents/DocumentReview.jsx";
+import AppealPanel from "../../src/components/console/AppealPanel.jsx";
+import CorrectAndResubmit from "../../src/components/console/CorrectAndResubmit.jsx";
+import { send } from "./transport.js";
+import "./local.css";
+
+function App() {
+  const [detail, setDetail] = useState(null);
+  const open = async (id) => {
+    setDetail(await send({ action: "denial", id }));
+    window.scrollTo(0, 0);
+  };
+  const panel = detail?.denial.routing_class === "ADMINISTRATIVE_CODING_ERROR";
+  return (
+    <>
+      <header className="sandbox-top">
+        <div>
+          <b>D</b> DenialDesk <small>LOCAL DEMO &nbsp; / &nbsp; 14 DEC 2026</small>
+        </div>
+      </header>
+      <main className="sandbox-body">
+        <div hidden={!!detail}>
+          <DocumentReview local send={send} onDenial={open} />
+        </div>
+        {detail && (
+          <div className="mx-auto max-w-3xl space-y-4">
+            <button className="dd-btn" onClick={() => setDetail(null)}>
+              ← Document review
+            </button>
+            <h1 className="font-display text-3xl">
+              {detail.claim.claim_number} · {detail.denial.carc_code}
+            </h1>
+            <p>
+              {detail.claim.payer_name} · ${detail.denial.denied_amount.toFixed(2)} · {detail.denial.status}
+            </p>
+            <p className="dd-note">Synthetic workflow · Local draft template · No external submission</p>
+            {panel ? (
+              detail.denial.status !== "submitted" && (
+                <CorrectAndResubmit {...detail} onChanged={() => open(detail.denial.id)} />
+              )
+            ) : (
+              <AppealPanel {...detail} onChanged={() => open(detail.denial.id)} />
+            )}
+            <h2 className="font-semibold">Recorded events</h2>
+            {detail.events.map((event, index) => (
+              <p key={index}>{event}</p>
+            ))}
+          </div>
+        )}
+      </main>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);

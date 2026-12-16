@@ -10,15 +10,14 @@ export default function SourcesFooter() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-14 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] text-balance sm:text-[2.25rem]">
-              The queue is seeded. Open the console.
+              Explore synthetic document review.
             </h2>
             <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-primary-foreground/70">
-              26 denials, four payers, six months of history, and every AI output waiting for a human
-              decision.
+              Compare a denial letter with the original claim and inspect each citation.
             </p>
           </div>
           <Button asChild size="lg" className="h-11 rounded-md bg-primary-foreground px-5 text-[14px] text-primary hover:bg-primary-foreground/90">
-            <Link to="/dashboard">
+            <Link to="/documents">
               Enter DenialDesk
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>

@@ -3,7 +3,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import QueuePreview from "@/components/landing/QueuePreview";
 
-const META = ["Synthetic claims, no PHI", "Every AI draft diffable", "Full audit trail"];
+const META = ["Synthetic claims, no PHI", "Source evidence", "Human approval"];
 
 export default function Hero() {
   return (
@@ -16,19 +16,18 @@ export default function Hero() {
           </div>
 
           <h1 className="mt-6 font-display text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.02em] text-foreground text-balance sm:text-6xl">
-            Denials are a <em className="italic">$262 billion</em> problem hiding in a spreadsheet.
+            From denial letter to <em className="italic">reviewed decision.</em>
           </h1>
 
           <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-muted-foreground text-pretty">
-            DenialDesk is an AI-assisted console for a small billing team. It scrubs claims before they go
-            out, triages denials by expected value, drafts appeals for a human to approve, and proves the
-            recovery in dollars and hours — end to end.
+            Compare a scanned notice with its claim, inspect the source behind each field and flag
+            conflicting amounts before an appeal reaches a reviewer. Try the workflow with synthetic records.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" className="h-11 rounded-md px-5 text-[14px]">
-              <Link to="/dashboard">
-                Open the live console
+              <Link to="/documents">
+                Open document review
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

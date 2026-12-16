@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { draftAppeal, updateAppeal } from "@/lib/server-fns";
-import { editRatio, editSummary, wordDiff } from "@/lib/diff";
+import { draftAppeal, updateAppeal, confirmDenialDate } from "@/lib/server-fns";
+import { editRatio, wordDiff } from "@/lib/diff";
 import { money, dateLong, pct } from "@/lib/format";
-import { todayIso, daysBetween } from "@/lib/sdk";
+
 import DiffView from "@/components/console/DiffView";
 import StatusPill from "@/components/console/StatusPill";
 import GroundingPanel from "@/components/console/GroundingPanel";
@@ -28,8 +28,28 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
   const [outcome, setOutcome] = useState("overturned");
   const [amount, setAmount] = useState("");
   const [blocked, setBlocked] = useState(null);
+  const [decisionDate, setDecisionDate] = useState("");
+  const confirmDate = useServerFn(confirmDenialDate);
+  const needsDate = denial.event_key && denial.confirmed_denial_date !== denial.denial_date;
+  const saveDate = async () => {
+    setBusy("date");
+    setBlocked(null);
+    try {
+      await confirmDate({ data: { denialId: denial.id, version: denial.updated_date, decisionDate } });
+      setDecisionDate("");
+      await onChanged();
+    } catch (error) {
+      setBlocked(error?.message ?? "Could not confirm decision date.");
+    } finally {
+      setBusy(null);
+    }
+  };
   const runDraft = useServerFn(draftAppeal);
   const runUpdate = useServerFn(updateAppeal);
+
+  useEffect(() => {
+    setDecisionDate("");
+  }, [denial.id]);
 
   useEffect(() => {
     setText(appeal?.final_text || appeal?.ai_draft || "");
@@ -56,7 +76,7 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
         : null,
     [appeal, text, payer, denial],
   );
-  const approvalBlocked = grounding?.status === "FAILED_UNGROUNDED_ASSERTION";
+  const approvalBlocked = needsDate || grounding?.status === "FAILED_UNGROUNDED_ASSERTION";
 
   const generate = async () => {
     setBusy("generate");
@@ -75,7 +95,7 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
     setBusy(busyKey);
     setBlocked(null);
     try {
-      await runUpdate({ data: { appealId: appeal.id, ...payload } });
+      await runUpdate({ data: { appealId: appeal.id, version: appeal.updated_date, ...payload } });
       await onChanged();
     } catch (error) {
       setBlocked(error?.message ?? "The appeal could not be updated.");
@@ -84,67 +104,13 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
     }
   };
 
-  const approve = async () => {
-    const final = text.trim();
-    const ratio = editRatio(appeal.ai_draft || "", final);
-    await review(
-      {
-        patch: {
-          final_text: final,
-          status: "submitted",
-          submitted_at: todayIso(),
-          edit_ratio: ratio,
-          edit_summary: editSummary(appeal.ai_draft || "", final),
-        },
-        denialPatch: { status: "submitted" },
-        action: "Appeal approved and submitted",
-        detail: `${denial.payer_name} · ${denial.denial_code} · ${money(denial.denied_amount)} · ${ratio}% of draft edited by reviewer`,
-      },
-      "approve",
-    );
-  };
-
-  const reject = async () => {
-    await review(
-      {
-        patch: {
-          status: "rejected",
-          reviewer_note: "Rejected by reviewer — draft not usable",
-        },
-        denialPatch: { status: "triaged" },
-        action: "Appeal draft rejected",
-        detail: "Draft discarded; denial returned to triage",
-      },
-      "reject",
-    );
-  };
-
-  const recordOutcome = async () => {
-    const recovered = outcome === "overturned" ? Number(amount) || denial.denied_amount : 0;
-    const days = daysBetween(denial.denial_date);
-    await review(
-      {
-        patch: {
-          status: outcome,
-          resolved_date: todayIso(),
-          recovered_amount: recovered,
-        },
-        denialPatch: {
-          status: outcome,
-          resolved_date: todayIso(),
-          days_to_resolve: days,
-          recovered_amount: recovered,
-          hours_saved: 0.75,
-        },
-        action: outcome === "overturned" ? "Payer overturned the denial" : "Payer upheld the denial",
-        detail:
-          outcome === "overturned"
-            ? `${money(recovered)} recovered after ${days} days · outcome logged from payer response`
-            : `No recovery after ${days} days; ${money(denial.denied_amount)} queued for write-off review`,
-      },
+  const approve = () => review({ command: "approve", text }, "approve");
+  const reject = () => review({ command: "reject" }, "reject");
+  const recordOutcome = () =>
+    review(
+      { command: "resolve", outcome, recovered: outcome === "overturned" ? Number(amount) : 0 },
       "outcome",
     );
-  };
 
   return (
     <section className="rounded-lg border border-border bg-card">
@@ -188,6 +154,22 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
         </div>
       )}
 
+      {needsDate && (
+        <div className="space-y-2 border-b p-3 text-sm">
+          <p>
+            The remittance gives a receipt date. Check the synthetic payer decision before confirming the
+            appeal window.
+          </p>
+          <label>
+            Decision date{" "}
+            <input type="date" value={decisionDate} onChange={(e) => setDecisionDate(e.target.value)} />
+          </label>
+          <Button className="ml-2" disabled={Boolean(busy) || !decisionDate} onClick={saveDate}>
+            Confirm decision date
+          </Button>
+        </div>
+      )}
+
       {/* No draft yet */}
       {!appeal && (
         <div className="p-4">
@@ -204,7 +186,7 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
             </p>
             <Button
               onClick={generate}
-              disabled={busy === "generate"}
+              disabled={Boolean(busy) || Boolean(needsDate)}
               size="sm"
               className="mt-3 h-8 rounded-md px-3 text-[12px]"
             >
@@ -250,7 +232,7 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button
               onClick={approve}
-              disabled={busy === "approve" || !text.trim() || approvalBlocked}
+              disabled={Boolean(busy) || !text.trim() || approvalBlocked}
               size="sm"
               className="h-8 rounded-md px-3 text-[12px]"
             >
@@ -259,11 +241,11 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
               ) : (
                 <Check className="mr-1.5 h-3.5 w-3.5" />
               )}
-              Approve & submit
+              Approve letter
             </Button>
             <Button
               onClick={reject}
-              disabled={busy === "reject"}
+              disabled={Boolean(busy)}
               variant="outline"
               size="sm"
               className="h-8 rounded-md px-3 text-[12px]"
@@ -272,7 +254,11 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
             </Button>
             <span className="ml-auto flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
               {text.trim().split(/\s+/).filter(Boolean).length} words ·{" "}
-              {approvalBlocked ? "grounding failed — approval blocked" : "human approval required"}
+              {needsDate
+                ? "confirm decision date first"
+                : approvalBlocked
+                  ? "grounding failed — approval blocked"
+                  : "human approval required"}
             </span>
           </div>
         </div>
@@ -289,14 +275,19 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
             </div>
           )}
 
+          {appeal.status === "approved" && (
+            <Button disabled={Boolean(busy)} onClick={() => review({ command: "simulate" }, "simulate")}>
+              Simulate submission
+            </Button>
+          )}
           {appeal.status === "submitted" && (
             <div className="mt-4 rounded-md border border-accent/25 bg-accent/5 p-3">
               <div className="flex items-center gap-1.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-accent">
                 <Scale className="h-3 w-3" /> Record the payer's decision
               </div>
               <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-                Submitted {dateLong(appeal.submitted_at)}. Logging the outcome closes the loop and moves the
-                dashboard.
+                Simulated submission {dateLong(appeal.submitted_at)}. Logging the outcome closes the loop and
+                moves the dashboard.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <select
@@ -361,7 +352,7 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
             </p>
             <Button
               onClick={generate}
-              disabled={busy === "generate"}
+              disabled={Boolean(busy) || Boolean(needsDate)}
               variant="outline"
               size="sm"
               className="mt-2.5 h-8 rounded-md px-3 text-[12px]"

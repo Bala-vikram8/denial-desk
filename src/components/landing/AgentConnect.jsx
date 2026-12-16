@@ -6,11 +6,11 @@ import { ArrowRight, Plug, ShieldCheck } from "lucide-react";
 const STEPS = [
   {
     title: "Copy the server URL",
-    body: "One endpoint, streamable HTTP. It is the MCP server this app publishes.",
+    body: "One endpoint, streamable HTTP. Use it only in an authorized hosted environment.",
   },
   {
     title: "Add it to your client",
-    body: "In Claude, ChatGPT or Cursor, add a custom MCP server named DenialDesk and paste the URL.",
+    body: "Add a custom MCP server named DenialDesk and paste the URL.",
   },
   {
     title: "Approve access",
@@ -35,7 +35,7 @@ export default function AgentConnect() {
           Bring your own agent. It works as you.
         </h2>
         <p className="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground text-pretty">
-          DenialDesk publishes an MCP server, so an assistant you already use can read this app directly:
+          The optional MCP connector gives your assistant read access to
           payers and their contract terms, claims, the denial queue, appeal drafts, and the append-only
           activity log. Ask it which CO-50 denials are still open and what they are worth, without opening
           the console.
@@ -71,7 +71,7 @@ export default function AgentConnect() {
         <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-border pt-5">
           <Plug className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
           <span className="text-[12.5px] text-muted-foreground">
-            Per-client setup steps for Claude, ChatGPT, Cursor and everything else:
+            Set up a compatible MCP client
           </span>
           <Link
             to="/connect"

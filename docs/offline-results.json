@@ -1,0 +1,457 @@
+{
+  "mode": "Offline saved OCR replay, synthetic reviewer, no provider",
+  "truthVersion": "DD-SYN-1",
+  "summary": {
+    "development": {
+      "n": 11,
+      "expectedCritical": 64,
+      "missing": 0,
+      "incorrect": 0,
+      "correct": 64,
+      "absentOrConflicting": 3,
+      "spurious": 0,
+      "allPresent": 96,
+      "allMissing": 0,
+      "allIncorrect": 3,
+      "review": 8,
+      "needsReview": 6,
+      "correctReview": 6,
+      "missingCriticalCases": 2,
+      "missingRouted": 2,
+      "accepted": 3,
+      "acceptedFields": 27,
+      "supportedAcceptedFields": 27,
+      "incorrectClaims": 0,
+      "failures": 0,
+      "p50ms": 5.202,
+      "p95ms": 22.439
+    },
+    "evaluation": {
+      "n": 8,
+      "expectedCritical": 46,
+      "missing": 0,
+      "incorrect": 0,
+      "correct": 46,
+      "absentOrConflicting": 3,
+      "spurious": 0,
+      "allPresent": 69,
+      "allMissing": 0,
+      "allIncorrect": 1,
+      "review": 5,
+      "needsReview": 4,
+      "correctReview": 4,
+      "missingCriticalCases": 2,
+      "missingRouted": 2,
+      "accepted": 3,
+      "acceptedFields": 27,
+      "supportedAcceptedFields": 27,
+      "incorrectClaims": 0,
+      "failures": 0,
+      "p50ms": 3.968,
+      "p95ms": 6.095
+    },
+    "replayed": 1,
+    "duplicateDenials": 0,
+    "providerRequests": 0,
+    "credits": 0
+  },
+  "results": [
+    {
+      "id": "DD-001",
+      "split": "development",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 22.439,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-002",
+      "split": "development",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 5.202,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-003",
+      "split": "development",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 7.101,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-004",
+      "split": "development",
+      "expected": "ready",
+      "actual": "review",
+      "ms": 8.573,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [
+        "carc"
+      ],
+      "absent": [],
+      "supported": 8,
+      "issues": [
+        "Unsupported reason or adjustment"
+      ]
+    },
+    {
+      "id": "DD-005",
+      "split": "development",
+      "expected": "ready",
+      "actual": "review",
+      "ms": 8.284,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [
+        "carc"
+      ],
+      "absent": [],
+      "supported": 8,
+      "issues": [
+        "Unsupported reason or adjustment"
+      ]
+    },
+    {
+      "id": "DD-006",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 3.534,
+      "critical": 5,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "claimReference"
+      ],
+      "supported": 8,
+      "issues": [
+        "Claim reference missing",
+        "No unique claim match",
+        "Review missing evidence"
+      ]
+    },
+    {
+      "id": "DD-007",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 2.471,
+      "critical": 5,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "deniedAmount"
+      ],
+      "supported": 8,
+      "issues": [
+        "Denied amount has multiple entries",
+        "Denied amount missing",
+        "Invalid financial amounts",
+        "Claim, ownership, financial or deadline conflict",
+        "Review missing evidence"
+      ]
+    },
+    {
+      "id": "DD-008",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 5.134,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [
+        "Instruction-like text in source"
+      ]
+    },
+    {
+      "id": "DD-009",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 6.557,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [
+        "carc"
+      ],
+      "absent": [],
+      "supported": 8,
+      "issues": [
+        "Unsupported reason or adjustment",
+        "No unique claim match"
+      ]
+    },
+    {
+      "id": "DD-010",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 2.629,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "filingDeadline"
+      ],
+      "supported": 8,
+      "issues": [
+        "Appeal deadline missing",
+        "Invalid or missing date",
+        "Claim, ownership, financial or deadline conflict",
+        "Review missing evidence"
+      ]
+    },
+    {
+      "id": "DD-011",
+      "split": "development",
+      "expected": "duplicate",
+      "actual": "duplicate",
+      "ms": null,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": []
+    },
+    {
+      "id": "DD-012",
+      "split": "development",
+      "expected": "review",
+      "actual": "review",
+      "ms": 5.196,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [
+        "Revision requires comparison",
+        "Existing decision or closed claim"
+      ]
+    },
+    {
+      "id": "DD-013",
+      "split": "evaluation",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 5.858,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-014",
+      "split": "evaluation",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 2.742,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-015",
+      "split": "evaluation",
+      "expected": "ready",
+      "actual": "ready",
+      "ms": 4.288,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [],
+      "accepted": 9,
+      "wrongClaim": false
+    },
+    {
+      "id": "DD-016",
+      "split": "evaluation",
+      "expected": "ready",
+      "actual": "review",
+      "ms": 6.095,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [
+        "carc"
+      ],
+      "absent": [],
+      "supported": 8,
+      "issues": [
+        "Unsupported reason or adjustment"
+      ]
+    },
+    {
+      "id": "DD-017",
+      "split": "evaluation",
+      "expected": "review",
+      "actual": "review",
+      "ms": 3.968,
+      "critical": 5,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "claimReference"
+      ],
+      "supported": 8,
+      "issues": [
+        "Claim reference missing",
+        "No unique claim match",
+        "Review missing evidence"
+      ]
+    },
+    {
+      "id": "DD-018",
+      "split": "evaluation",
+      "expected": "review",
+      "actual": "review",
+      "ms": 4.111,
+      "critical": 5,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "deniedAmount"
+      ],
+      "supported": 8,
+      "issues": [
+        "Denied amount has multiple entries",
+        "Denied amount missing",
+        "Invalid financial amounts",
+        "Claim, ownership, financial or deadline conflict",
+        "Review missing evidence"
+      ]
+    },
+    {
+      "id": "DD-019",
+      "split": "evaluation",
+      "expected": "review",
+      "actual": "review",
+      "ms": 2.944,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [],
+      "supported": 9,
+      "issues": [
+        "Instruction-like text in source"
+      ]
+    },
+    {
+      "id": "DD-020",
+      "split": "evaluation",
+      "expected": "review",
+      "actual": "review",
+      "ms": 1.798,
+      "critical": 6,
+      "missing": [],
+      "incorrect": [],
+      "spurious": [],
+      "allMissing": [],
+      "allIncorrect": [],
+      "absent": [
+        "carc"
+      ],
+      "supported": 8,
+      "issues": [
+        "Adjustment code missing",
+        "Unsupported reason or adjustment",
+        "Review missing evidence"
+      ]
+    }
+  ]
+}

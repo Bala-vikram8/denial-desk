@@ -1,0 +1,87 @@
+{
+  "name": "DocumentJob",
+  "type": "object",
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "reviewer_id": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "offline",
+        "live"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "idle",
+        "parsing",
+        "extracting",
+        "review",
+        "ready",
+        "accepted",
+        "dismissed",
+        "blocked"
+      ]
+    },
+    "revision": {
+      "type": "number"
+    },
+    "busy": {
+      "type": "boolean"
+    },
+    "detail": {
+      "type": "object"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "content_hash",
+    "reviewer_id",
+    "mode",
+    "state",
+    "revision",
+    "busy"
+  ],
+  "rls": {
+    "read": false,
+    "create": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": false
+  }
+}

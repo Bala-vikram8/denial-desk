@@ -4,30 +4,30 @@ const STEPS = [
   {
     n: "01",
     icon: ScanLine,
-    title: "Scrub",
-    body: "Claims hit payer-specific rules and an LLM review before submission. Each one returns a denial-risk score, flagged issues — coding mismatch, missing prior auth, eligibility — and a suggested fix.",
-    output: "Output: fewer denials ever reach the payer",
+    title: "Read the notice",
+    body: "Select a synthetic PDF, match it by its content hash and compare the proposed fields with the source and the claim. The existing X12 intake remains available.",
+    output: "A proposal with source references",
   },
   {
     n: "02",
     icon: ListFilter,
     title: "Triage",
     body: "Free-text denial reasons get classified into categories, then scored for appeal difficulty and likelihood of overturn. The queue sorts by dollars at risk × win probability, not by arrival date.",
-    output: "Output: the $400 easy win before the $40 long shot",
+    output: "An ordered denial queue",
   },
   {
     n: "03",
     icon: PenLine,
     title: "Appeal",
     body: "A draft letter cites the denial code and the payer's own policy language. The specialist edits, approves or rejects it. Both the AI draft and the human final are kept, so every change is diffable.",
-    output: "Output: nothing leaves without a human owner",
+    output: "A separate approval decision",
   },
   {
     n: "04",
     icon: TrendingUp,
-    title: "Prove ROI",
-    body: "Recovered dollars, overturn rate, days-to-resolution and hours saved versus manual processing, recomputed from activity data — and every chart drills into the claims behind it.",
-    output: "Output: a number a CFO can defend",
+    title: "Review outcomes",
+    body: "Record a simulated payer decision and inspect its history. No appeal leaves the demonstration.",
+    output: "A traceable synthetic outcome",
   },
 ];
 

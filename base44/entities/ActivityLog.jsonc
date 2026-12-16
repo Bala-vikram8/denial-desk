@@ -93,7 +93,7 @@
       ]
     },
     "create": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -107,7 +107,18 @@
       ]
     },
     "update": {
-      "created_by_id": "append-only-log"
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
     },
     "delete": false
   }
