@@ -1,0 +1,146 @@
+[
+  {
+    "claim_number": "SYN-7301",
+    "payer_name": "Cinderleaf Benefit Union",
+    "service_date": "2026-11-02",
+    "submitted_date": "2026-11-04",
+    "total_charged": 302.25,
+    "expected_denied_amount": 227.25
+  },
+  {
+    "claim_number": "SYN-7302",
+    "payer_name": "Solstice Kite Mutual",
+    "service_date": "2026-11-03",
+    "submitted_date": "2026-11-05",
+    "total_charged": 319.5,
+    "expected_denied_amount": 244.5
+  },
+  {
+    "claim_number": "SYN-7303",
+    "payer_name": "Quartz Fern Assurance",
+    "service_date": "2026-11-04",
+    "submitted_date": "2026-11-06",
+    "total_charged": 336.75,
+    "expected_denied_amount": 261.75
+  },
+  {
+    "claim_number": "SYN-7304",
+    "payer_name": "Violet Harbour Plans",
+    "service_date": "2026-11-05",
+    "submitted_date": "2026-11-07",
+    "total_charged": 354.0,
+    "expected_denied_amount": 279.0
+  },
+  {
+    "claim_number": "SYN-7305",
+    "payer_name": "Cinderleaf Benefit Union",
+    "service_date": "2026-11-06",
+    "submitted_date": "2026-11-08",
+    "total_charged": 371.25,
+    "expected_denied_amount": 296.25
+  },
+  {
+    "claim_number": "SYN-7306",
+    "payer_name": "Solstice Kite Mutual",
+    "service_date": "2026-11-07",
+    "submitted_date": "2026-11-09",
+    "total_charged": 388.5,
+    "expected_denied_amount": 313.5
+  },
+  {
+    "claim_number": "SYN-7307",
+    "payer_name": "Quartz Fern Assurance",
+    "service_date": "2026-11-08",
+    "submitted_date": "2026-11-10",
+    "total_charged": 405.75,
+    "expected_denied_amount": 330.75
+  },
+  {
+    "claim_number": "SYN-7308",
+    "payer_name": "Violet Harbour Plans",
+    "service_date": "2026-11-09",
+    "submitted_date": "2026-11-11",
+    "total_charged": 423.0,
+    "expected_denied_amount": 348.0
+  },
+  {
+    "claim_number": "SYN-7309",
+    "payer_name": "Cinderleaf Benefit Union",
+    "service_date": "2026-11-10",
+    "submitted_date": "2026-11-12",
+    "total_charged": 440.25,
+    "expected_denied_amount": 365.25
+  },
+  {
+    "claim_number": "SYN-7310",
+    "payer_name": "Solstice Kite Mutual",
+    "service_date": "2026-11-11",
+    "submitted_date": "2026-11-13",
+    "total_charged": 457.5,
+    "expected_denied_amount": 382.5
+  },
+  {
+    "claim_number": "SYN-7313",
+    "payer_name": "Cinderleaf Benefit Union",
+    "service_date": "2026-11-14",
+    "submitted_date": "2026-11-16",
+    "total_charged": 509.25,
+    "expected_denied_amount": 434.25
+  },
+  {
+    "claim_number": "SYN-7314",
+    "payer_name": "Solstice Kite Mutual",
+    "service_date": "2026-11-15",
+    "submitted_date": "2026-11-17",
+    "total_charged": 526.5,
+    "expected_denied_amount": 451.5
+  },
+  {
+    "claim_number": "SYN-7315",
+    "payer_name": "Quartz Fern Assurance",
+    "service_date": "2026-11-16",
+    "submitted_date": "2026-11-18",
+    "total_charged": 543.75,
+    "expected_denied_amount": 468.75
+  },
+  {
+    "claim_number": "SYN-7316",
+    "payer_name": "Violet Harbour Plans",
+    "service_date": "2026-11-17",
+    "submitted_date": "2026-11-19",
+    "total_charged": 561.0,
+    "expected_denied_amount": 486.0
+  },
+  {
+    "claim_number": "SYN-7317",
+    "payer_name": "Cinderleaf Benefit Union",
+    "service_date": "2026-11-18",
+    "submitted_date": "2026-11-20",
+    "total_charged": 578.25,
+    "expected_denied_amount": 503.25
+  },
+  {
+    "claim_number": "SYN-7318",
+    "payer_name": "Solstice Kite Mutual",
+    "service_date": "2026-11-19",
+    "submitted_date": "2026-11-21",
+    "total_charged": 595.5,
+    "expected_denied_amount": 520.5
+  },
+  {
+    "claim_number": "SYN-7319",
+    "payer_name": "Quartz Fern Assurance",
+    "service_date": "2026-11-20",
+    "submitted_date": "2026-11-22",
+    "total_charged": 612.75,
+    "expected_denied_amount": 537.75
+  },
+  {
+    "claim_number": "SYN-7320",
+    "payer_name": "Violet Harbour Plans",
+    "service_date": "2026-11-21",
+    "submitted_date": "2026-11-23",
+    "total_charged": 630.0,
+    "expected_denied_amount": 555.0
+  }
+]

@@ -6,9 +6,9 @@ import {
   calibrateWinProbability,
   historyKey,
   WIN_PROBABILITY_CEILING,
-} from "@/lib/module2";
-import { verifyAppealGrounding } from "@/lib/module3";
-import { validateAppealSubmission } from "@/lib/module1.server";
+} from "./module2.js";
+import { verifyAppealGrounding } from "./module3.js";
+import { validateAppealSubmission } from "./module1.server.js";
 
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
 const isoToday = () => new Date().toISOString().slice(0, 10);

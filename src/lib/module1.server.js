@@ -1,11 +1,10 @@
+import { todayIso } from "./sdk.js";
+import { logTransition } from "./audit.server.js";
+import { checkDeadlines, checkLink } from "./workflow.server.js";
 // Module 1 — deterministic pre-commit validation for the Appeals table.
-// Mirrors the plpgsql trigger documented on the architecture page.
-import {
-  normalizeCarc,
-  isUnappealableCarc,
-  requiresClinicalEvidence,
-} from "@/lib/module1";
-import { verifyAppealGrounding } from "@/lib/module3";
+// Application checks. The PostgreSQL example is a separate reference design.
+import { normalizeCarc, isUnappealableCarc, requiresClinicalEvidence } from "./module1.js";
+import { verifyAppealGrounding } from "./module3.js";
 
 export class Module1Violation extends Error {
   constructor(message, context = {}) {
@@ -16,44 +15,17 @@ export class Module1Violation extends Error {
   }
 }
 
-/** Append-only transition log. Never updated, never deleted. */
-export async function logTransition(base44, entry) {
-  const now = new Date().toISOString();
-  return base44.entities.ActivityLog.create({
-    entity_type: entry.entityType,
-    entity_id: entry.entityId,
-    action: entry.action,
-    payload: entry.payload ?? {},
-    performed_at: now,
-    actor: entry.actor ?? "system",
-    actor_name: entry.actorName ?? "system",
-    detail: entry.detail ?? "",
-    claim_id: entry.claimId,
-    denial_id: entry.denialId,
-    appeal_id: entry.appealId,
-    occurred_at: now,
-  });
-}
-
 /** Load the denial and walk up to its claim and payer. */
 export async function loadAppealContext(base44, denialId) {
   const denial = await base44.entities.Denial.get(denialId);
-  const claim = denial?.claim_id
-    ? await base44.entities.Claim.get(denial.claim_id).catch(() => null)
-    : null;
-  const payers = await base44.entities.Payer.list();
-  const rows = Array.isArray(payers) ? payers : payers?.items ?? [];
-  const payer =
-    rows.find((p) => claim?.payer_id && p.id === claim.payer_id) ??
-    rows.find((p) => p.name === denial?.payer_name) ??
-    null;
+  const claim = denial?.claim_id ? await base44.entities.Claim.get(denial.claim_id).catch(() => null) : null;
+  const payer = claim?.payer_id ? await base44.entities.Payer.get(claim.payer_id) : null;
   return { denial, claim, payer };
 }
 
 /**
  * validateAppealSubmission — the pre-commit guardrail.
- * Runs before any Appeals row is created or updated. Every rejection writes an
- * immutable BLOCKED_INVALID_APPEAL row to ActivityLog and throws a hard error.
+ * Applies eligibility rules during drafting and rechecks evidence at sign-off.
  */
 export async function validateAppealSubmission(base44, denialId, payload = {}, options = {}) {
   const { denial, claim, payer } = await loadAppealContext(base44, denialId);
@@ -75,10 +47,6 @@ export async function validateAppealSubmission(base44, denialId, payload = {}, o
         carc_code: denial?.carc_code ?? denial?.denial_code ?? null,
         claim_status: claim?.claim_status ?? null,
         claim_id: denial?.claim_id ?? null,
-        attempted_payload: {
-          clinical_evidence_quote: payload.clinical_evidence_quote ?? null,
-          status: payload.status ?? null,
-        },
         ...extra,
       },
     });
@@ -128,11 +96,23 @@ export async function validateAppealSubmission(base44, denialId, payload = {}, o
 
   // d) Module 3: a letter being signed must pass the grounding verifier.
   const draftText = String(payload.draft_text ?? "").trim();
-  if (draftText) {
+  if (payload.draft_text !== undefined) {
+    if (!draftText) await reject("EMPTY_DRAFT", "A nonempty appeal is required.");
+    if (!quote || quote !== claim.clinical_evidence_quote?.trim()) {
+      await reject("SOURCE_MISMATCH", "Evidence must match the protected claim record.");
+    }
+    try {
+      checkLink(claim, denial, payer);
+      checkDeadlines(claim, denial, payer, todayIso());
+    } catch (error) {
+      await reject("REVIEW_REQUIRED", error.message);
+    }
     const grounding = verifyAppealGrounding({
       draftText,
       clinicalEvidenceQuote: quote,
-      payerContractTerms: payer?.contract_terms ?? { timely_filing_days: payer?.timely_filing_days },
+      payerContractTerms: {
+        timely_filing_days: payer.contract_terms?.timely_filing_days ?? payer.timely_filing_days,
+      },
       carcCode: carc,
     });
     if (grounding.status === "FAILED_UNGROUNDED_ASSERTION") {
@@ -145,13 +125,14 @@ export async function validateAppealSubmission(base44, denialId, payload = {}, o
         actor: "system",
         actorName,
         detail: grounding.failures.join(" "),
-        payload: { grounding, stage: "approval" },
+        payload: { status: grounding.status, stage: "approval" },
       });
-      throw new Module1Violation(
-        `Module 3 grounding verification failed: ${grounding.failures[0]}`,
-        { rule: "GROUNDING_FAILED", denialId, grounding },
-      );
+      throw new Module1Violation(`Module 3 grounding verification failed: ${grounding.failures[0]}`, {
+        rule: "GROUNDING_FAILED",
+        denialId,
+      });
     }
+    return { denial, claim, payer, grounding };
   }
 
   return { denial, claim, payer };

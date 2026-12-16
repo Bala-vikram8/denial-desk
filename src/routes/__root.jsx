@@ -20,6 +20,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#0f2a44" },
     ],
     links: [
+      { rel: "icon", href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102a43'/%3E%3Ctext x='7' y='24' font-family='Georgia' font-weight='bold' font-size='23' fill='white'%3ED%3C/text%3E%3C/svg%3E" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

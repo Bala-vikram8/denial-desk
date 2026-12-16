@@ -39,7 +39,7 @@ export default function Module1Spec() {
               Module 1: Relational Schema &amp; Trigger Specification
             </span>
             <span className="mt-0.5 block font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground">
-              PostgreSQL DDL · plpgsql trigger · mirrored in the server functions
+              PostgreSQL reference design · DenialDesk uses application checks
             </span>
           </span>
         </span>
@@ -61,16 +61,13 @@ export default function Module1Spec() {
 
           <div className="border-t border-border bg-muted/40 px-4 py-3.5">
             <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-red-800">
-              Transaction boundary · why the blocked-attempt row survives
+              Proposed PostgreSQL transaction boundary · not deployed
             </div>
             <p className="mt-1.5 max-w-3xl text-[11.5px] leading-relaxed text-muted-foreground">
               A plpgsql trigger that vetoes a write with <span className="font-mono">RAISE EXCEPTION</span>{" "}
               aborts the whole transaction. Any audit row inserted inside that transaction is rolled back
-              with the rejected appeal — the log would disappear in exactly the case it exists to prove. So
-              the guardrail runs in two transactions: the immutable{" "}
-              <span className="font-mono">BLOCKED_INVALID_APPEAL</span> row is committed first by{" "}
-              <span className="font-mono">validateAppealSubmission()</span>, then the appeals insert is
-              attempted and rolls back alone. The audit trail is durable before the write is even tried.
+              with the rejected appeal — the log would disappear in exactly the case it exists to prove. In this reference design, the{" "}
+              <span className="font-mono">BLOCKED_INVALID_APPEAL</span> row would be committed separately. DenialDesk uses server validation and separate SDK writes.
             </p>
             <pre className="mt-2.5 overflow-x-auto rounded border border-border bg-background px-3 py-2 font-mono text-[10px] leading-[1.7] text-foreground/80">
               <code>{MODULE1_TRANSACTION_NOTE}</code>

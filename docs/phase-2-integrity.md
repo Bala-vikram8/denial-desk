@@ -1,0 +1,30 @@
+# Phase 2 — DenialDesk integrity checks
+
+Private, synthetic-only development. Base revision `3fb78a92f13857a025fe3a55685348b8ae77b8a6`. No publication, live extraction or payer delivery.
+
+## Reproduce locally
+
+Using Node 24.22.3 and the committed dependency lockfile, run `npm ci --ignore-scripts`, `npm test`, `npm run lint` and `npm run build`. Tests use the Node test runner, including module hooks for the offline TanStack registration shim. They make no remote calls. The build can compile without a configured Base44 connection.
+
+The suite runs the five original assertions, checks the exact write-policy subset in the five entity files, and invokes application modules and protected handler bodies against synthetic in-memory entities. See `tests/integrity.test.js`. The doubles assume conditional updates match atomically. Framework transport, HTTP identities, remote policies, durable consistency and browser behavior require independent validation.
+
+## Policy and data prerequisites
+
+- The existing roles are admin and user. The demonstration uses admin for reviewers and makes ordinary users read-only on the five business entities. Existing shared synthetic read access remains in place. This is a single-practice assumption.
+- Direct creates and updates require both mutually exclusive roles in an explicit conjunction. Base44 guidance warns that literal false may leave creates and updates open. Deletes are disabled. Only authenticated, authorized server handlers may use the service client for these writes. A privileged service token bypasses entity rules. Never make it available to a browser.
+- The assigned reviewer must match Claim.reviewer_id or, where absent, the platform creator ID. Before testing older synthetic records, check the owner, payer ID, claim number, service and submission dates, matching lifecycle fields, amounts, and independently prepared Claim.clinical_evidence_quote. Missing assignments or evidence can block the workflow. Do not promote a previous generated quote to trusted evidence. Existing rows need trusted preparation in a restricted environment. No data migration was executed.
+- Clinical quote checking compares the protected claim value with the appeal and letter. Document provenance remains a later phase. Claim filing is measured from service to actual submission. Appeal filing uses the decision date plus the configured appeal window, inclusive through the last UTC calendar day. Conflicts or missing rules block approval. These are demonstration rules, not payer-specific legal determinations.
+- Confirm each X12 decision date against the synthetic payer decision before drafting. DTM 050 is a provisional receipt date for queue display. Approval and simulated submission are separate commands. The approval hash binds the reviewed text, evidence and key claim, payer and denial fields. Any mismatch stops simulation. The app has no payer delivery step.
+- The supported X12 profile covers a single enveloped 835 with claim-level adjustments and balanced payment and claim totals. Reversals, service-line loops and unsupported structures require separate handling. Exact claim number, payer name, service date and gross charge must agree. A trace identifies an event within a payer and claim. A changed event under the same trace or a matching legacy denial without event identity needs review. A new trace can represent a later adjustment. Reissued traces, incomplete history or inconsistent upstream identifiers require human reconciliation. The operation boundary is one claim, so earlier claims can complete before a later claim fails.
+
+## Recovery for interrupted writes
+
+1. Stop further changes to the affected synthetic claim. Look up Claim.workflow_operation and Claim.workflow_busy using authorized administrative access. Do not clear an in-flight lock or assume a timeout means failure.
+2. Match the operation ID to WORKFLOW_INTENT, the business event, WORKFLOW_COMPLETE and any RECONCILIATION_REQUIRED record. Check the underlying claim, denial, appeal, event hash and versions. A crash or unavailable audit store can leave only the lock. Retain it until the operation's outcome is established.
+3. If no intent exists, independently verify there were no business writes. For partial events, compare each adjustment and record with the synthetic source. For partial reviews, compare the approved hash and status with the intended transition. Never infer a missing human approval. Preserve existing audit records. Reconcile only missing effects under controlled administrative access and an independently reviewed repair plan. Include any recalibration that failed.
+4. Append a recovery event with the original operation ID, actor, verified outcome and affected IDs. Avoid raw text, credentials and clinical quotes. Check that the records agree, then conditionally release only the matching operation on the matching claim. Verify a single row changed. If verification fails, retain the lock and investigate.
+5. Re-read the claim and timeline. Replay only confirmed safe work. The lock and journal provide containment and evidence. They do not provide a cross-entity transaction, automatic rollback or automatic recovery.
+
+## Restricted Base44 verification still required
+
+Use a separately authorized, isolated synthetic instance. Verify schema acceptance before use. Check ordinary users and assigned and unassigned administrators with distinct sessions. Confirm direct creates, updates, bulk mutations and deletes against protected entities are denied and leave state unchanged. Confirm ordinary-user application commands cannot mutate data or initiate model calls. Check that assigned reviewers can complete the expected workflow, while unrelated reviewers cannot. Verify role integrity, RLS behavior, the service-only write boundary, and actual error responses. Repeat simultaneous intake and review from independent clients, inspect persisted history, and confirm conditional update semantics, pagination, read visibility, failure containment and recovery. Stop if any policy differs from the local expectation. No remote guarantee is claimed.

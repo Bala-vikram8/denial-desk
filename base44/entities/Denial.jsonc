@@ -227,6 +227,23 @@
     },
     "hours_saved": {
       "type": "number"
+    },
+    "confirmed_denial_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Independently confirmed synthetic denial date required before approving an X12 appeal."
+    },
+    "event_key": {
+      "type": "string"
+    },
+    "event_hash": {
+      "type": "string"
+    },
+    "document_hash": {
+      "type": "string"
+    },
+    "document_job_id": {
+      "type": "string"
     }
   },
   "required": [
@@ -252,7 +269,7 @@
       ]
     },
     "create": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -266,7 +283,7 @@
       ]
     },
     "update": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -279,10 +296,6 @@
         }
       ]
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

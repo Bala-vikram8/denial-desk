@@ -1,36 +1,18 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { base44 } from "@/api/base44Client";
-import { scrubClaim } from "@/lib/server-fns";
+import { scrubClaim, advanceClaim } from "@/lib/server-fns";
 import { money, dateLong } from "@/lib/format";
-import { todayIso } from "@/lib/sdk";
-import { claimStatusFor } from "@/lib/module1";
 import StatusPill from "@/components/console/StatusPill";
 import { Button } from "@/components/ui/button";
 import { ScanLine, Loader2, Check, Wrench, ShieldAlert, Send } from "lucide-react";
-import { useAuth } from "@/lib/AuthContext";
 
 export default function ScrubResult({ claim, payer, onChanged }) {
-  const { user } = useAuth();
   const [busy, setBusy] = useState(null);
   const runScrub = useServerFn(scrubClaim);
   const scrubbed = Boolean(claim.scrubbed_at);
-  const tone =
-    claim.risk_level === "high" ? "danger" : claim.risk_level === "medium" ? "warn" : "ok";
+  const tone = claim.risk_level === "high" ? "danger" : claim.risk_level === "medium" ? "warn" : "ok";
 
-  const log = (body) =>
-    base44.entities.ActivityLog.create({
-      claim_id: claim.id,
-      entity_id: claim.id,
-      entity_type: "claim",
-      actor: "human",
-      actor_name: user?.email,
-      performed_at: new Date().toISOString(),
-      payload: {},
-      occurred_at: new Date().toISOString(),
-      ...body,
-    });
-
+  const advance = useServerFn(advanceClaim);
   const scrub = async () => {
     setBusy("scrub");
     try {
@@ -44,14 +26,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const accept = async () => {
     setBusy("accept");
     try {
-      await base44.entities.Claim.update(claim.id, {
-        status: "ready",
-        claim_status: claimStatusFor("ready"),
-      });
-      await log({
-        action: "Scrub fixes accepted",
-        detail: `${(claim.scrub_fixes || []).length} correction(s) applied · claim marked ready to submit`,
-      });
+      await advance({ data: { claimId: claim.id, command: "accept" } });
       await onChanged();
     } finally {
       setBusy(null);
@@ -61,15 +36,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
   const submit = async () => {
     setBusy("submit");
     try {
-      await base44.entities.Claim.update(claim.id, {
-        status: "submitted",
-        claim_status: claimStatusFor("submitted"),
-        submitted_date: todayIso(),
-      });
-      await log({
-        action: "Claim submitted",
-        detail: `Sent to ${claim.payer_name} via ${payer?.portal ?? "payer portal"} · ${money(claim.billed_amount)}`,
-      });
+      await advance({ data: { claimId: claim.id, command: "submit" } });
       await onChanged();
     } finally {
       setBusy(null);
@@ -129,9 +96,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
             <div className="font-mono text-[8px] uppercase tracking-[0.12em] text-muted-foreground">
               {payer.name} rules applied
             </div>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-              {payer.policy_summary}
-            </p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">{payer.policy_summary}</p>
           </div>
         )}
       </section>
@@ -226,7 +191,7 @@ export default function ScrubResult({ claim, payer, onChanged }) {
                   ) : (
                     <Send className="mr-1.5 h-3.5 w-3.5" />
                   )}
-                  Submit claim
+                  Simulate submission
                 </Button>
               )}
               <Button

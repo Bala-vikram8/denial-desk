@@ -1,0 +1,42 @@
+body {
+  background: #f5f7f8;
+  margin: 0;
+}
+.sandbox-body,
+.sandbox-top > div {
+  max-width: 1300px;
+  padding: 28px 4%;
+  margin: auto;
+}
+.sandbox-top {
+  background: #102a43;
+  color: white;
+}
+.sandbox-top > div {
+  padding-block: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 16px system-ui;
+}
+.sandbox-top b {
+  background: #daf3eb;
+  color: #13364e;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  width: 31px;
+  height: 31px;
+  font: 600 21px Georgia;
+}
+.sandbox-top small {
+  margin-left: auto;
+  font: 10px monospace;
+  color: #bee2e4;
+  letter-spacing: 0.07em;
+}
+@media (max-width: 480px) {
+  .sandbox-top small {
+    font-size: 8px;
+  }
+}

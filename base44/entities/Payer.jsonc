@@ -84,7 +84,7 @@
       ]
     },
     "create": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -98,7 +98,7 @@
       ]
     },
     "update": {
-      "$or": [
+      "$and": [
         {
           "user_condition": {
             "role": "admin"
@@ -111,10 +111,6 @@
         }
       ]
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

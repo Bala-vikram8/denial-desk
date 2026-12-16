@@ -43,7 +43,7 @@ export default function CorrectAndResubmit({ denial, claim, onChanged }) {
           <div className="font-mono text-[9.5px] uppercase tracking-[0.13em] text-amber-800">
             Module 2A · administrative / coding route
           </div>
-          <div className="mt-0.5 text-[13px] font-semibold text-foreground">Correct &amp; resubmit claim</div>
+          <div className="mt-0.5 text-[13px] font-semibold text-foreground">Simulate corrected claim</div>
         </div>
         <span className="rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] text-amber-800">
           {denial.carc_code ?? denial.denial_code} · no appeal letter
@@ -60,7 +60,7 @@ export default function CorrectAndResubmit({ denial, claim, onChanged }) {
           <div className="mt-3 flex items-start gap-2 rounded-md border border-emerald-600/25 bg-emerald-500/10 px-3 py-2">
             <CheckCircle2 className="mt-[2px] h-3.5 w-3.5 shrink-0 text-emerald-700" />
             <p className="text-[12px] leading-relaxed text-emerald-900">
-              Corrected claim filed with {(claim?.modifiers ?? []).join(", ") || "no modifiers"}.
+              Simulated correction with {(claim?.modifiers ?? []).join(", ") || "no modifiers"}.
               {auth.trim() ? ` Prior auth ${auth.trim()} recorded.` : ""} The denial moved back into the
               pipeline.
             </p>
@@ -129,7 +129,7 @@ export default function CorrectAndResubmit({ denial, claim, onChanged }) {
               ) : (
                 <Wrench className="mr-1.5 h-3.5 w-3.5" />
               )}
-              File corrected claim
+              Simulate corrected filing
             </Button>
           </>
         )}

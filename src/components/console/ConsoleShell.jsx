@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   ScanLine,
+  ScanText,
   ListFilter,
   Gavel,
   FileText,
@@ -15,6 +16,7 @@ import { useAuth } from "@/lib/AuthContext";
 const NAV = [
   { to: "/dashboard", label: "Payer intelligence", icon: BarChart3 },
   { to: "/scrub", label: "Pre-submission scrub", icon: ScanLine },
+  { to: "/documents", label: "Document review", icon: ScanText },
   { to: "/denials", label: "Denial queue", icon: ListFilter },
   { to: "/appeals", label: "Appeals", icon: Gavel },
   { to: "/claims", label: "Claims", icon: FileText },

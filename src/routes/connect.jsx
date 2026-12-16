@@ -12,7 +12,7 @@ export const Route = createFileRoute("/connect")({
       {
         name: "description",
         content:
-          "Point Claude, ChatGPT, Cursor or any MCP client at the DenialDesk MCP server so your assistant can read and work on claims, denials and appeals.",
+          "Connect a compatible MCP client to read synthetic DenialDesk records.",
       },
     ],
   }),
@@ -35,8 +35,8 @@ function ConnectPage() {
           Connect your AI assistant to DenialDesk
         </h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground text-pretty">
-          DenialDesk publishes an MCP server, so an assistant you already use can query claims, triage
-          denials and draft appeals directly — inside your own app permissions.
+          The optional MCP connector lets an authorized assistant read synthetic claims,
+          denials and appeals. Review decisions stay in DenialDesk.
         </p>
 
         <ServerUrlCard url={url} />
@@ -46,10 +46,10 @@ function ConnectPage() {
             Add it to your client
           </h2>
           <p className="mt-1.5 text-[13.5px] text-muted-foreground">
-            Four paths — pick the assistant you use. Name plus URL is all most clients need.
+            Use a trusted client with read-only access.
           </p>
           <div className="mt-5">
-            <ClientTabs url={url} />
+            <ClientTabs />
           </div>
         </section>
 

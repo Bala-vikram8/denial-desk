@@ -1,6 +1,6 @@
 // Module 3 — programmatic grounding verifier for appeal letters.
 // Deterministic substring verification: no model judges its own output.
-import { normalizeCarc } from "@/lib/module1";
+import { normalizeCarc } from "./module1.js";
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

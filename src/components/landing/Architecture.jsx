@@ -8,7 +8,7 @@ const NOTES = [
   {
     icon: Database,
     title: "Data",
-    body: "Five entities — payers, claims, denials, appeals, activity log. ~100 synthetic claims, 26 denials across six CARC codes, and pre-resolved appeals so the dashboard has history on day one.",
+    body: "Twenty fictional letters exercise document intake. A separate processing record keeps unverified fields out of the claim and denial tables.",
   },
   {
     icon: Cpu,
@@ -23,7 +23,7 @@ const NOTES = [
   {
     icon: GitCompareArrows,
     title: "Auditability",
-    body: "Every AI recommendation, human decision, edit and status change writes an immutable log row. Claim-level timelines and AI-vs-final diffs read from the same source.",
+    body: "Claim timelines show recorded workflow events. Reviewers can compare draft and final text. Uncertain writes require reconciliation.",
   },
 ];
 

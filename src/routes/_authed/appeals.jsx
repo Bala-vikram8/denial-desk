@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authed/appeals")({
   component: AppealsPage,
 });
 
-const FILTERS = ["", "draft", "submitted", "overturned", "upheld", "rejected"];
+const FILTERS = ["", "draft", "approved", "submitted", "overturned", "upheld", "rejected"];
 
 export default function AppealsPage() {
   const [appeals, setAppeals] = useState(null);
@@ -60,12 +60,12 @@ export default function AppealsPage() {
       <PageHeader
         eyebrow="Appeals"
         title="Drafts, approvals and outcomes"
-        description="Every appeal keeps two artifacts: what the model wrote and what the specialist sent. The gap between them is the honest measure of how much the AI actually did."
+        description="Every appeal keeps two artifacts: what the model wrote and what the specialist approved. The gap between them is the honest measure of how much the AI actually did."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiTile
-          label="Appeals filed"
+          label="Simulated filings"
           value={submitted.length}
           hint={`${(appeals ?? []).length} packages generated`}
           icon={FileSignature}

@@ -1,0 +1,12 @@
+# Preserve the exact document bytes for hash matching and replay detection.
+*.pdf binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+
+# Keep the frozen evaluation checksums reproducible across platforms.
+fixtures/v1/*.json text eol=lf
+fixtures/v1/SHA256SUMS text eol=lf
+fixtures/v1/protocol.sha256 text eol=lf
+src/lib/documents/*.js text eol=lf
+scripts/read-scans.js text eol=lf

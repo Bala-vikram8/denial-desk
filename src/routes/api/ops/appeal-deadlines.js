@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
-import { timelyFilingDaysFor, filingDeadline } from "@/lib/module2";
+
 import { roundMoney } from "@/lib/module1";
 
 // Appeal Deadline Management — the deterministic scan behind the scheduled workflow.
-// Open, appealable denials only; deadline is denial_date + the payer's timely filing
+// Open, appealable denials only; deadline is denial_date + the payer's appeal window
 // days; anything inside 14 days is flagged and audited exactly once per escalation.
 
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
@@ -40,18 +40,15 @@ export const Route = createFileRoute("/api/ops/appeal-deadlines")({
           if (!OPEN_STATUSES.includes(String(denial.denial_status ?? "").toUpperCase())) continue;
 
           const payer = payers.find((p) => p.name === denial.payer_name) ?? null;
-          const filingDays = timelyFilingDaysFor(payer);
-          const deadline = filingDeadline(denial.denial_date, filingDays);
+          const filingDays = payer?.contract_terms?.appeal_window_days ?? payer?.appeal_window_days;
+          const deadline = denial.appeal_deadline;
           const daysLeft = deadline
             ? Math.round((Date.parse(`${deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY)
             : null;
           const urgent = daysLeft !== null && daysLeft >= 0 && daysLeft <= WINDOW_DAYS;
           const wasUrgent = denial.deadline_risk === "URGENT_DEADLINE_RISK";
 
-          // The operative deadline is the timely filing window, so the record and
-          // the flag never disagree about which date is at risk.
           const patch = {};
-          if (deadline && denial.appeal_deadline !== deadline) patch.appeal_deadline = deadline;
           if (urgent && !wasUrgent) patch.deadline_risk = "URGENT_DEADLINE_RISK";
           if (!urgent && wasUrgent) patch.deadline_risk = "NONE";
           if (Object.keys(patch).length) await base44.entities.Denial.update(denial.id, patch);
@@ -78,7 +75,7 @@ export const Route = createFileRoute("/api/ops/appeal-deadlines")({
                 occurred_at: now,
                 actor: "system",
                 actor_name: "Appeal Deadline Management",
-                detail: `${denial.claim_number} · ${denial.carc_code ?? denial.denial_code} · ${daysLeft} day(s) left on a ${filingDays}-day timely filing window · $${row.at_risk_amount} at risk`,
+                detail: `${denial.claim_number} · ${denial.carc_code ?? denial.denial_code} · ${daysLeft} day(s) left on a ${filingDays}-day appeal window · $${row.at_risk_amount} at risk`,
                 claim_id: denial.claim_id,
                 denial_id: denial.id,
               });
