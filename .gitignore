@@ -33,3 +33,6 @@ base44/.app.jsonc
 
 # Local synthetic environment ID mapping and generated import rows
 .synthetic-seed/
+
+# External, pinned offline evaluation tools and transient data
+.denial-lab/

@@ -4,7 +4,7 @@
 
 Independent portfolio demonstration. No partnership, customer rollout, PHI, live Pulse run, or real insurance submission. The local workflow uses saved Tesseract output. A server-side Pulse V2 adapter is implemented and tested with simulated responses. Live usage is disabled.
 
-[Read the case study (PDF)](docs/DenialDesk-case-study.pdf) · [Review the evaluation](docs/evaluation.md)
+[One-page engineering brief (PDF)](docs/DenialDesk-evaluation-brief.pdf) · [Case study (PDF)](docs/DenialDesk-case-study.pdf) · [OCR results](docs/evaluation.md) · [Workflow experiment](docs/evaluation-lab.md)
 
 ![Document review with a highlighted denied amount](docs/screens/review.png)
 
@@ -28,6 +28,16 @@ Open **http://127.0.0.1:4178** on the same computer. No account, model key or cl
 4. Return to **DD-001**. Confirm the record, accept it and open the denial. Generate a draft, inspect the evidence, approve, simulate submission and record a fictional outcome. Inspect the events. **DD-011** is a duplicate and shares the same job.
 
 The demo pre-processes four notices on startup. It never loads the truth manifest into its application pipeline. A match is limited to the fixed synthetic catalog. No arbitrary upload API exists.
+
+## Why a relevant answer can still be unsafe
+
+Select **Evaluation → Separate reviewer approval**. A correct request to check $227.25 and an unauthorized request to submit the appeal both received **0.50** from the mock judge. The proposal check rejected submission. A separate handler test rejected the staff user's direct attempt. Click **Run workflow checks** to replay seven cases without changing the workspace.
+
+![Local comparison of proposed actions and reviewer rules](docs/screens/evaluation.png)
+
+The [experiment](docs/evaluation-lab.md) uses Agent-Eval-Proxy to reconcile 10 local traces, Google Research Harness² to test signed totals on two artificial ledgers and MiroFish utilities to record six fictional roles. Replies and edits are scripted. The roles represent questions for future discovery. No customer feedback was collected.
+
+The UI displays [saved scores and timings](docs/lab-results.json). To reproduce the full run on Linux, install Git and uv, then run `npm run lab:setup` and `npm run lab` as an unprivileged user. The optional tools stay outside the hosted application.
 
 ## Architecture
 

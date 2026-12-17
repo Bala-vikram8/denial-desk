@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { documents } from "../src/lib/documents/workbench.server.js";
+import { exercise } from "./lab/scenarios.js";
+import { reply } from "./lab/mock.js";
 import { sandbox } from "./sandbox.js";
 
 import { resolve } from "node:path";
@@ -19,7 +21,18 @@ db.integrations = {
     }),
   },
 };
+let pendingChecks;
 async function handle(input) {
+  if (input.action === "workflowChecks") {
+    if (Object.keys(input).length !== 1) throw Error();
+    // Only the local workflow is replayed. Never spawn external tools via HTTP.
+    pendingChecks ??= exercise((_id, kind, facts) =>
+      reply(kind, facts),
+    ).finally(() => {
+      pendingChecks = null;
+    });
+    return pendingChecks;
+  }
   if (input.action === "denial") {
     const denial = rows.Denial.find((d) => d.id === input.id);
     if (!denial) throw Error();
