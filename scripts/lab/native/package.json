@@ -1,0 +1,8 @@
+{
+  "name": "denialdesk-local-lab",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pythonia": "1.2.6"
+  }
+}

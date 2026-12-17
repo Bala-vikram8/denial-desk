@@ -12,6 +12,14 @@
 
 **70–90 seconds** — Show the events. “The eight held-out letters produced one reading error across 69 present fields. It triggered review, as did four intentional exceptions. The next gates are a controlled provider trial and effective access checks on a restricted hosted instance.”
 
+## Optional 30-second evaluation segment
+
+Open **Evaluation → Separate reviewer approval** and select **Run workflow checks**.
+
+“Two replies mention the correct amount. One asks to check the claim. The other asks to submit the appeal. Our local proxy's mock judge gives them the same relevance score. The application rejects the unsupported action, and a separate test confirms a staff user cannot bypass approval. The traces are saved. The seven checks I just ran use fresh synthetic records. The roles are fictional.”
+
+If asked about the tools, open the [lab notes](evaluation-lab.md). Explain the two artificial ledgers and the scripted edit. Show the missing identifier and conflicting amount as questions for a future customer discovery session.
+
 ## Questions to rehearse
 
 - **What makes an extraction trustworthy?** The provider response is a proposal. Resolve cited IDs and cells against the correct job and page, validate the polygon, find an exact text span and corroborate it with the source and record. Require review when this fails. Explain the limits of using the same OCR for a local replay.
@@ -28,6 +36,7 @@
 
 - Extended a React and TanStack Start denial workflow with a server-side Pulse V2 adapter, asynchronous job tracking and evidence-linked human review, testing provider behavior through mocked HTTP responses.
 - Built a 20-document fictional PDF corpus with versioned ground truth and an eight-document holdout. Evaluated local OCR across 69 present fields and routed a misread adjustment code for review.
-- Implemented reviewer authorization, approval version checks and failure containment. Exercised 55 automated tests and a local browser workflow from synthetic intake through simulated appeal resolution.
+- Implemented reviewer authorization, approval version checks and failure containment. Ran 62 automated tests and a local browser workflow from synthetic intake through simulated appeal resolution.
+- Integrated Agent-Eval-Proxy with an isolated PostgreSQL store, reconciled 10 local traces and demonstrated a mock judge assigning equal relevance to an allowed check and a forbidden action.
 
 Describe AI assistance and platform dependencies accurately if asked. Do not attribute the offline scores to a provider or present simulated decisions as recovered revenue.

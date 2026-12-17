@@ -11,7 +11,9 @@
     "build": "vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lab:setup": "node scripts/lab/setup.js",
+    "lab": "node scripts/lab/run.js"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.64",
