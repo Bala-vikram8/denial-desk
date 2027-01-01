@@ -88,7 +88,7 @@ ok 14 - material evidence change requires new grounded draft and approval
 # Subtest: restart persists approval, effect and operation journal
 ok 15 - restart persists approval, effect and operation journal
   ---
-  duration_ms: 59.505197
+  duration_ms: 59.505226
   type: 'test'
   ...
 # Subtest: stored fingerprint tampering blocks execution
