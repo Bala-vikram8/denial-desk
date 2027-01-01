@@ -5,11 +5,13 @@ import { validateAppealSubmission } from "./module1.server.js";
 import { editRatio, editSummary } from "./diff.js";
 import { daysBetween, todayIso } from "./sdk.js";
 import { requireReviewer, withClaim, checkLink, digest } from "./workflow.server.js";
+import { approvalContext } from "./approval-context.js";
 import { logTransition } from "./audit.server.js";
 
 const transitions = {
   approve: ["draft", "review", "approved", "review"],
   reject: ["draft", "review", "rejected", "triaged"],
+  reopen: ["approved", "review", "draft", "review"],
   simulate: ["approved", "review", "submitted", "submitted"],
   resolve: ["submitted", "submitted"],
 };
@@ -49,29 +51,23 @@ export async function review(context, input, recalibrate) {
       const text = data.text ?? appeal.final_text;
       if (!text?.trim()) throw new Error("Missing approved letter.");
       const quote = appeal.clinical_evidence_quote;
-      const { grounding } = await validateAppealSubmission(
+      const verified = await validateAppealSubmission(
         db,
         denial.id,
         { clinical_evidence_quote: quote, draft_text: text },
         { actorName: context.user.id },
       );
-      const hash = await digest([
-        appeal.id,
-        claim.id,
-        claim.claim_number,
-        claim.service_date,
-        claim.submitted_date,
-        denial.id,
-        denial.denied_amount,
-        denial.denial_date,
-        denial.appeal_deadline,
-        carc,
-        payer.id,
-        payer.name,
-        payer.contract_terms?.timely_filing_days ?? payer.timely_filing_days,
-        text,
-        quote,
-      ]);
+      const { grounding } = verified;
+      const snapshot = (c, d, p) => approvalContext({
+        appeal, claim: c, denial: d, payer: p,
+        reviewer: context.user.id, text, quote,
+      });
+      const hash = await digest(snapshot(claim, denial, payer));
+      // Validation rereads records. Reject if the decision context changed between reads.
+      // The claim lock serializes cooperating writers, not all external administrative writes.
+      if (hash !== await digest(snapshot(verified.claim, verified.denial, verified.payer))) {
+        throw new Error("Approval context changed during validation. Refresh and review.");
+      }
       if (data.command === "approve") {
         const original = appeal.ai_draft_text || appeal.ai_draft || "";
         Object.assign(patch, {
@@ -85,11 +81,21 @@ export async function review(context, input, recalibrate) {
           approval_hash: hash,
         });
       } else {
-        if (!appeal.approved_by || !appeal.approved_at || hash !== appeal.approval_hash) {
-          throw new Error("Approval missing or stale.");
+        if (appeal.approved_by !== context.user.id || !appeal.approved_at || hash !== appeal.approval_hash) {
+          await logTransition(db, {
+            entityType: "appeal", entityId: appeal.id, appealId: appeal.id,
+            claimId: claim.id, denialId: denial.id, actor: "human",
+            actorName: context.user.id, action: "STALE_APPROVAL_BLOCKED",
+            payload: { operation, rule: "APPROVAL_CONTEXT_MISMATCH" },
+          });
+          throw new Error("Approval missing or stale. Return to review before submission.");
         }
         patch.submitted_at = todayIso();
       }
+    }
+    if (data.command === "reopen") {
+      // Preserve the draft and prior audit event, but remove the executable approval.
+      Object.assign(patch, { approved_by: "", approved_at: "", approval_hash: "" });
     }
     if (data.command === "resolve") {
       if (
@@ -112,6 +118,7 @@ export async function review(context, input, recalibrate) {
       next,
       approval_hash: patch.approval_hash ?? appeal.approval_hash,
       recovered: data.recovered,
+      ...(data.command === "reopen" ? { previous_approval_hash: appeal.approval_hash, previous_approved_by: appeal.approved_by } : {}),
     };
     await begin(metadata);
     await Appeal.update(appeal.id, patch);
@@ -124,7 +131,7 @@ export async function review(context, input, recalibrate) {
       denialId: denial.id,
       actor: "human",
       actorName: context.user.id,
-      action: data.command === "simulate" ? "Appeal submission simulated" : "Appeal " + status,
+      action: data.command === "simulate" ? "Appeal submission simulated" : data.command === "reopen" ? "Appeal returned to review" : "Appeal " + status,
       payload: { operation, ...metadata },
     });
     if (data.command === "resolve") {

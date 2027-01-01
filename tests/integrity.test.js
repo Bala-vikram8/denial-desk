@@ -360,3 +360,68 @@ test("partial intake is locked until reconciled", async () => {
   await assert.rejects(ingest(f.context, raw), /busy/);
   assert.equal(f.rows.Denial.length, 1);
 });
+
+for (const [label, change] of Object.entries({
+  "source provenance": (f) => (f.denial.document_hash = "revised-source"),
+  "payer policy text": (f) => (f.payer.policy_summary = "Updated policy"),
+  "denial amount": (f) => (f.denial.denied_amount = 81),
+  "reviewer reassignment": (f) => {
+    f.claim.reviewer_id = "new-owner";
+    f.context.user.id = "new-owner";
+  },
+})) {
+  test("runtime context blocks " + label + " after approval", async () => {
+    const f = fixture();
+    await review(f.context, approve);
+    change(f);
+    await assert.rejects(review(f.context, simulate), /stale/);
+    assert.equal(f.appeal.status, "approved");
+    assert.equal(f.denial.status, "review");
+    assert.ok(!f.claim.workflow_busy);
+    assert.ok(f.rows.ActivityLog.some((e) => e.action === "STALE_APPROVAL_BLOCKED"));
+    assert.ok(!f.rows.ActivityLog.some((e) => e.action === "Appeal submission simulated"));
+  });
+}
+test("runtime context ignores display notes and keeps valid approval", async () => {
+  const f = fixture();
+  await review(f.context, approve);
+  f.claim.notes = "Operator display note";
+  f.appeal.reviewer_note = "Display note";
+  await review(f.context, simulate);
+  assert.equal(f.appeal.status, "submitted");
+});
+test("stale approval can return to review and be explicitly reapproved", async () => {
+  const f = fixture();
+  await review(f.context, approve);
+  const prior = f.appeal.approval_hash;
+  f.payer.policy_summary = "Updated policy";
+  await assert.rejects(review(f.context, simulate), /stale/);
+  await review(f.context, { ...simulate, command: "reopen" });
+  assert.equal(f.appeal.status, "draft");
+  assert.equal(f.appeal.approval_hash, "");
+  assert.equal(f.appeal.approved_by, "");
+  assert.ok(f.rows.ActivityLog.some((e) => e.action === "Appeal returned to review" && e.payload.previous_approval_hash === prior));
+  await review(f.context, { ...approve, version: "3" });
+  assert.notEqual(f.appeal.approval_hash, prior);
+  await review(f.context, { ...simulate, version: "4" });
+  assert.equal(f.appeal.status, "submitted");
+});
+test("legacy or altered approval digest fails closed", async () => {
+  const f = fixture();
+  await review(f.context, approve);
+  f.appeal.approval_hash = "0".repeat(64);
+  await assert.rejects(review(f.context, simulate), /stale/);
+  assert.equal(f.denial.status, "review");
+});
+test("context changed during validation blocks approval before writing", async () => {
+  const f = fixture();
+  const get = f.entities.Payer.get;
+  let reads = 0;
+  f.entities.Payer.get = async (id) => {
+    if (++reads === 2) f.payer.policy_summary = "Changed between reads";
+    return get(id);
+  };
+  await assert.rejects(review(f.context, approve), /context changed/);
+  assert.equal(f.appeal.status, "draft");
+  assert.ok(!f.claim.workflow_busy);
+});
