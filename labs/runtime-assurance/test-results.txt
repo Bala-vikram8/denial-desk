@@ -1,0 +1,114 @@
+TAP version 13
+# (node:541) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: full intake through resolution; one simulated effect
+ok 1 - full intake through resolution; one simulated effect
+  ---
+  duration_ms: 22.899277
+  type: 'test'
+  ...
+# Subtest: material evidence blocks execution
+ok 2 - material evidence blocks execution
+  ---
+  duration_ms: 5.26356
+  type: 'test'
+  ...
+# Subtest: material amount blocks execution
+ok 3 - material amount blocks execution
+  ---
+  duration_ms: 2.525509
+  type: 'test'
+  ...
+# Subtest: material policy blocks execution
+ok 4 - material policy blocks execution
+  ---
+  duration_ms: 2.672635
+  type: 'test'
+  ...
+# Subtest: material authority blocks execution
+ok 5 - material authority blocks execution
+  ---
+  duration_ms: 8.262475
+  type: 'test'
+  ...
+# Subtest: material expiry blocks execution
+ok 6 - material expiry blocks execution
+  ---
+  duration_ms: 6.008502
+  type: 'test'
+  ...
+# Subtest: material text blocks execution
+ok 7 - material text blocks execution
+  ---
+  duration_ms: 4.321624
+  type: 'test'
+  ...
+# Subtest: irrelevant metadata preserves approval
+ok 8 - irrelevant metadata preserves approval
+  ---
+  duration_ms: 3.14454
+  type: 'test'
+  ...
+# Subtest: staff cannot approve, mutate, submit or reset
+ok 9 - staff cannot approve, mutate, submit or reset
+  ---
+  duration_ms: 13.215639
+  type: 'test'
+  ...
+# Subtest: missing approval and premature resolution rejected
+ok 10 - missing approval and premature resolution rejected
+  ---
+  duration_ms: 2.13764
+  type: 'test'
+  ...
+# Subtest: unknown source rejected without intake writes
+ok 11 - unknown source rejected without intake writes
+  ---
+  duration_ms: 3.510429
+  type: 'test'
+  ...
+# Subtest: repeated submissions cannot create duplicate effects
+ok 12 - repeated submissions cannot create duplicate effects
+  ---
+  duration_ms: 5.937635
+  type: 'test'
+  ...
+# Subtest: injected partial write rolls back then safe retry succeeds
+ok 13 - injected partial write rolls back then safe retry succeeds
+  ---
+  duration_ms: 2.225567
+  type: 'test'
+  ...
+# Subtest: material evidence change requires new grounded draft and approval
+ok 14 - material evidence change requires new grounded draft and approval
+  ---
+  duration_ms: 2.622552
+  type: 'test'
+  ...
+# Subtest: restart persists approval, effect and operation journal
+ok 15 - restart persists approval, effect and operation journal
+  ---
+  duration_ms: 59.505197
+  type: 'test'
+  ...
+# Subtest: stored fingerprint tampering blocks execution
+ok 16 - stored fingerprint tampering blocks execution
+  ---
+  duration_ms: 46.40674
+  type: 'test'
+  ...
+# Subtest: eight separate processes contend for one submission
+ok 17 - eight separate processes contend for one submission
+  ---
+  duration_ms: 529.242723
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 959.197894
