@@ -90,6 +90,10 @@ Use an approved isolated synthetic environment and the platform CLI for connecte
 
 Never commit credentials, connect confidential records, enable paid requests or publish a public preview as part of this demonstration. Preserve the existing private repository, framework integration and required platform notices.
 
+## Runtime decision validity in the application
+
+See [the technical demo and release gates](docs/event-demo-readiness.md). The original review handler binds approval to a versioned decision context; stale approvals require a fresh human decision. The loopback demo provides an explicit synthetic policy-change experiment through the original document and appeal handlers. New integration tests are authored; check current CI and browser evidence before claiming success. Previous unsubmitted approvals must be returned to review and reapproved.
+
 ## Runtime decision assurance lab
 
 The [standalone SQLite lab](labs/runtime-assurance/README.md) demonstrates versioned approval snapshots, material-change invalidation, restart persistence and transactionally protected simulated execution. Run `npm run test:runtime-assurance` and `npm run demo:runtime-assurance` (Node 22.16+). This is a synthetic, loopback-only experiment separate from the Base44 workflow and the existing Agent Eval Proxy / Harness² evaluation lab; no real payer submission or live model inference is claimed.

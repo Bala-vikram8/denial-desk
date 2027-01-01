@@ -226,3 +226,32 @@ test("Saved lab run records source pins and signed totals independently checked 
     assert.equal(row.parallel, row.expected);
   }
 });
+
+test("DD-001 original document-to-appeal workflow blocks stale policy, permits fresh approval and nonmaterial note", async () => {
+  const { sandbox } = await import("../scripts/sandbox.js");
+  const { documents } = await import("../src/lib/documents/workbench.server.js");
+  const { loadHandlers } = await import("../scripts/offline-handlers.js");
+  const { draft } = await import("../scripts/lab/scenarios.js");
+  const { injectApprovalScenario } = await import("../scripts/demo/approval-scenario.js");
+  const { context, rows, env, db } = sandbox();
+  const api = await loadHandlers(env.today());
+  let doc;
+  for (let revision = 0; revision < 3; revision++) doc = await documents(context, { id: "DD-001", action: "advance", revision }, env);
+  const accepted = await documents(context, { id: "DD-001", action: "accept", revision: doc.revision }, env);
+  db.integrations = { Core: { InvokeLLM: async () => draft } };
+  await api.draftAppeal(context, { denialId: accepted.denialId });
+  const appeal = rows.Appeal[0];
+  const act = (command, extra = {}) => api.updateAppeal(context, { appealId: appeal.id, version: appeal.updated_date, command, ...extra });
+  await act("approve", { text: appeal.ai_draft_text });
+  injectApprovalScenario(rows, accepted.denialId, "policy");
+  await assert.rejects(act("simulate"), /stale/);
+  assert.equal(appeal.status, "approved");
+  assert.equal(rows.Denial[0].status, "review");
+  await act("reopen");
+  await act("approve", { text: appeal.final_text });
+  injectApprovalScenario(rows, accepted.denialId, "note");
+  await act("simulate");
+  assert.equal(appeal.status, "submitted");
+  assert.equal(rows.ActivityLog.filter((e) => e.action === "Appeal submission simulated").length, 1);
+  assert.equal(rows.ActivityLog.filter((e) => e.action === "STALE_APPROVAL_BLOCKED").length, 1);
+});
