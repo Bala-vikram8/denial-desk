@@ -34,13 +34,13 @@ ok 5 - material authority blocks execution
 # Subtest: material expiry blocks execution
 ok 6 - material expiry blocks execution
   ---
-  duration_ms: 6.008502
+  duration_ms: 6.008997
   type: 'test'
   ...
 # Subtest: material text blocks execution
 ok 7 - material text blocks execution
   ---
-  duration_ms: 4.321624
+  duration_ms: 4.321614
   type: 'test'
   ...
 # Subtest: irrelevant metadata preserves approval
@@ -58,7 +58,7 @@ ok 9 - staff cannot approve, mutate, submit or reset
 # Subtest: missing approval and premature resolution rejected
 ok 10 - missing approval and premature resolution rejected
   ---
-  duration_ms: 2.13764
+  duration_ms: 2.137487
   type: 'test'
   ...
 # Subtest: unknown source rejected without intake writes
