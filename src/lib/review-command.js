@@ -3,6 +3,7 @@ const version = { appealId: z.string().min(1).max(128), version: z.string().min(
 export const reviewCommand = z.discriminatedUnion("command", [
   z.object({ ...version, command: z.literal("approve"), text: z.string().trim().min(1).max(20000) }).strict(),
   z.object({ ...version, command: z.literal("reject") }).strict(),
+  z.object({ ...version, command: z.literal("reopen") }).strict(),
   z.object({ ...version, command: z.literal("simulate") }).strict(),
   z
     .object({

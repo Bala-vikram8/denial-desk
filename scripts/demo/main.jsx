@@ -11,9 +11,23 @@ import Evaluation from "./Evaluation.jsx";
 function App() {
   const [lab, setLab] = useState(false);
   const [detail, setDetail] = useState(null);
+  const [scenarioMessage, setScenarioMessage] = useState("");
+  const [scenarioBusy, setScenarioBusy] = useState(false);
   const open = async (id) => {
     setDetail(await send({ action: "denial", id }));
     window.scrollTo(0, 0);
+  };
+  const scenario = async (kind) => {
+    setScenarioBusy(true);
+    try {
+      await send({ action: "approvalScenario", id: detail.denial.id, kind });
+      await open(detail.denial.id);
+      setScenarioMessage(kind === "policy" ? "Synthetic payer policy changed. Try simulated submission now." : "Only a display note changed. Try simulated submission now.");
+    } catch (error) {
+      setScenarioMessage(error.message);
+    } finally {
+      setScenarioBusy(false);
+    }
   };
   const panel = detail?.denial.routing_class === "ADMINISTRATIVE_CODING_ERROR";
   return (
@@ -66,6 +80,19 @@ function App() {
                 {...detail}
                 onChanged={() => open(detail.denial.id)}
               />
+            )}
+            {detail.appeal?.status === "approved" && (
+              <section className="space-y-2 rounded-lg border p-4">
+                <h2 className="font-semibold">Decision context experiment (DD-001 only)</h2>
+                <p className="text-sm">Local fixture injection, not a production mutation API. Change the policy after approval or change only a display note, then attempt submission.</p>
+                <p className="text-sm">Current payer policy: {detail.payer?.policy_summary || "Synthetic baseline policy"}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button className="dd-btn" disabled={scenarioBusy} onClick={() => scenario("policy")}>Change synthetic policy</button>
+                  <button className="dd-btn" disabled={scenarioBusy} onClick={() => scenario("note")}>Change display note</button>
+                  <button className="dd-btn" disabled={scenarioBusy} onClick={() => open(detail.denial.id)}>Refresh events</button>
+                </div>
+                <p role="status">{scenarioMessage}</p>
+              </section>
             )}
             <h2 className="font-semibold">Recorded events</h2>
             {detail.events.map((event, index) => (

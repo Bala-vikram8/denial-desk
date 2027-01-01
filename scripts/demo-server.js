@@ -6,6 +6,7 @@ import { documents } from "../src/lib/documents/workbench.server.js";
 import { exercise } from "./lab/scenarios.js";
 import { reply } from "./lab/mock.js";
 import { sandbox } from "./sandbox.js";
+import { injectApprovalScenario } from "./demo/approval-scenario.js";
 
 import { resolve } from "node:path";
 import { loadHandlers } from "./offline-handlers.js";
@@ -32,6 +33,10 @@ async function handle(input) {
       pendingChecks = null;
     });
     return pendingChecks;
+  }
+  if (input.action === "approvalScenario") {
+    if (Object.keys(input).sort().join(",") !== "action,id,kind") throw Error();
+    return injectApprovalScenario(rows, input.id, input.kind);
   }
   if (input.action === "denial") {
     const denial = rows.Denial.find((d) => d.id === input.id);
@@ -108,7 +113,11 @@ createServer(async (req, res) => {
     const response = await handle(JSON.parse(raw));
     res.setHeader("Content-Type", "application/json");
     finish(200, JSON.stringify(response));
-  } catch {
-    finish(409);
+  } catch (error) {
+    // Only the known stale-approval message crosses this loopback boundary.
+    if (error.message === "Approval missing or stale. Return to review before submission.") {
+      res.setHeader("Content-Type", "application/json");
+      finish(409, JSON.stringify({ code: "STALE_APPROVAL" }));
+    } else finish(409);
   }
 }).listen(port, "127.0.0.1", () => console.log("Synthetic, memory-only demo running at http://" + host));

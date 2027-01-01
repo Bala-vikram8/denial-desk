@@ -276,9 +276,19 @@ export default function AppealPanel({ denial, appeal, payer, onChanged }) {
           )}
 
           {appeal.status === "approved" && (
-            <Button disabled={Boolean(busy)} onClick={() => review({ command: "simulate" }, "simulate")}>
-              Simulate submission
-            </Button>
+            <div className="mt-3 space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Submission rechecks the current evidence, payer rules and reviewer assignment. A changed context requires a fresh approval.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button disabled={Boolean(busy)} onClick={() => review({ command: "simulate" }, "simulate")}>
+                  Simulate submission
+                </Button>
+                <Button variant="outline" disabled={Boolean(busy)} onClick={() => review({ command: "reopen" }, "reopen")}>
+                  Return to review
+                </Button>
+              </div>
+            </div>
           )}
           {appeal.status === "submitted" && (
             <div className="mt-4 rounded-md border border-accent/25 bg-accent/5 p-3">
