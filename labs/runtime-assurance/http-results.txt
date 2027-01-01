@@ -1,0 +1,2 @@
+PASS: HTTP page serving, state transitions, stale rejection, metadata control, duplicate prevention, resolution and cross-origin rejection.
+Node.js v22.16.0. Browser end-to-end execution NOT VERIFIED: local navigation blocked by environment policy.

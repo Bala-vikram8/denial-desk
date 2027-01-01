@@ -12,6 +12,8 @@
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
+    "test:runtime-assurance": "node --test labs/runtime-assurance/engine.test.mjs",
+    "demo:runtime-assurance": "node labs/runtime-assurance/server.mjs",
     "lab:setup": "node scripts/lab/setup.js",
     "lab": "node scripts/lab/run.js"
   },

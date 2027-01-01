@@ -89,3 +89,7 @@ Run `npm run evaluate` to check the frozen files and score local replay. A new m
 Use an approved isolated synthetic environment and the platform CLI for connected development. See [setup prerequisites](docs/operations.md). The full application needs platform authentication and private synthetic records. A standalone compilation without an app ID cannot call hosted APIs. Existing connected AI features may spend provider credits. Use the loopback demo for a zero-provider-cost run.
 
 Never commit credentials, connect confidential records, enable paid requests or publish a public preview as part of this demonstration. Preserve the existing private repository, framework integration and required platform notices.
+
+## Runtime decision assurance lab
+
+The [standalone SQLite lab](labs/runtime-assurance/README.md) demonstrates versioned approval snapshots, material-change invalidation, restart persistence and transactionally protected simulated execution. Run `npm run test:runtime-assurance` and `npm run demo:runtime-assurance` (Node 22.16+). This is a synthetic, loopback-only experiment separate from the Base44 workflow and the existing Agent Eval Proxy / Harness² evaluation lab; no real payer submission or live model inference is claimed.

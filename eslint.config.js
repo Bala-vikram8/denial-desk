@@ -8,6 +8,10 @@ export default [
   },
   pluginJs.configs.recommended,
   {
+    files: ["labs/runtime-assurance/**/*.mjs"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["**/*.{js,jsx}"],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
